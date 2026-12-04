@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import {
   availabilityLabel,
+  CATALOG_AVAILABILITY,
+  type CatalogAvailability,
   type CatalogKind,
   type CatalogPosition,
 } from "@/lib/live-catalog";
@@ -187,7 +189,11 @@ export function DoorCatalog({
   const [category, setCategory] = useState<Category>(initialCategory);
   const [source, setSource] = useState<Source>("all");
   const [sort, setSort] = useState<SortKey>("popular");
-  const [stock, setStock] = useState(false);
+  const [availability, setAvailability] = useState<CatalogAvailability | "all">(
+    "all",
+  );
+  const [exactWidth, setExactWidth] = useState("");
+  const [openingSide, setOpeningSide] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<CatalogPosition | null>(null);
@@ -198,11 +204,20 @@ export function DoorCatalog({
   }, [t]);
 
   const needle = query.trim().toLowerCase();
+  const widths = [
+    ...new Set(
+      positions.flatMap(({ width }) => (width === undefined ? [] : [width])),
+    ),
+  ].sort((a, b) => a - b);
   const fromWorkbook =
     source === "demo"
       ? []
       : positions.filter((item) => {
           if (category !== "all" && category !== item.kind) return false;
+          if (availability !== "all" && item.availability !== availability)
+            return false;
+          if (exactWidth && item.width !== Number(exactWidth)) return false;
+          if (openingSide && item.opening !== openingSide) return false;
           if (!needle) return true;
           const { namedSize, width, namedWidth, height, opening } = item;
           const fields = [
@@ -225,11 +240,15 @@ export function DoorCatalog({
           );
         });
   const fromDemo =
-    source === "priceList" || category === "wood" || category === "steel"
+    source === "priceList" ||
+    category === "wood" ||
+    category === "steel" ||
+    exactWidth ||
+    openingSide
       ? []
-      : filterProducts(products, category, {
-          stock: source === "demo" && stock,
-        }).filter((product) => {
+      : filterProducts(products, category, {}).filter((product) => {
+          if (availability !== "all" && product.stock !== availability)
+            return false;
           if (!needle) return true;
           const { name, description } = productText(product);
           return (
@@ -309,6 +328,11 @@ export function DoorCatalog({
             value={source}
             onChange={(event) => {
               setSource(event.target.value as Source);
+              if (event.target.value === "demo") {
+                setExactWidth("");
+                setOpeningSide("");
+                if (availability === "unknown") setAvailability("all");
+              }
               setCategory("all");
               setPage(1);
             }}
@@ -320,36 +344,107 @@ export function DoorCatalog({
           <ChevronDown size={16} aria-hidden="true" />
         </label>
         {source === "demo" && (
+          <label className="shop-sort">
+            <span className="sr-only">{t("Сортировка")}</span>
+            <select
+              value={sort}
+              onChange={(event) => {
+                setSort(event.target.value as SortKey);
+                setPage(1);
+              }}
+            >
+              {SORT_OPTIONS.map(({ key, label }) => (
+                <option key={key} value={key}>
+                  {t(label)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </label>
+        )}
+      </div>
+      <div className="workbook-controls catalog-fit-filters">
+        <label className="shop-sort">
+          <span className="sr-only">{t("Наличие")}</span>
+          <select
+            value={availability}
+            onChange={(event) => {
+              setAvailability(
+                event.target.value as CatalogAvailability | "all",
+              );
+              setPage(1);
+            }}
+          >
+            <option value="all">{t("Любое наличие")}</option>
+            {CATALOG_AVAILABILITY.filter(
+              (value) => source !== "demo" || value !== "unknown",
+            ).map((value) => (
+              <option key={value} value={value}>
+                {t(availabilityLabel(value))}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </label>
+        {source !== "demo" && (
           <>
-            <label className="shop-stock-filter">
-              <input
-                type="checkbox"
-                checked={stock}
-                onChange={(event) => {
-                  setStock(event.target.checked);
-                  setPage(1);
-                }}
-              />
-              {t("В наличии")}
-            </label>
             <label className="shop-sort">
-              <span className="sr-only">{t("Сортировка")}</span>
+              <span className="sr-only">{t("Ширина, мм")}</span>
               <select
-                value={sort}
+                value={exactWidth}
                 onChange={(event) => {
-                  setSort(event.target.value as SortKey);
+                  setExactWidth(event.target.value);
                   setPage(1);
                 }}
               >
-                {SORT_OPTIONS.map(({ key, label }) => (
-                  <option key={key} value={key}>
-                    {t(label)}
+                <option value="">{t("Любая ширина")}</option>
+                {widths.map((width) => (
+                  <option key={width} value={width}>
+                    {width} {t("мм")}
                   </option>
                 ))}
               </select>
               <ChevronDown size={16} aria-hidden="true" />
             </label>
+            <label className="shop-sort">
+              <span className="sr-only">{t("Открывание")}</span>
+              <select
+                value={openingSide}
+                onChange={(event) => {
+                  setOpeningSide(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">{t("Любое открывание")}</option>
+                <option value="Левые">{t("Левые")}</option>
+                <option value="Правые">{t("Правые")}</option>
+              </select>
+              <ChevronDown size={16} aria-hidden="true" />
+            </label>
           </>
+        )}
+        {(category !== "all" ||
+          source !== "all" ||
+          query ||
+          availability !== "all" ||
+          exactWidth ||
+          openingSide) && (
+          <button
+            className="shop-text-link"
+            type="button"
+            onClick={() => {
+              setCategory("all");
+              setSource("all");
+              setQuery("");
+              setAvailability("all");
+              setExactWidth("");
+              setOpeningSide("");
+              setSort("popular");
+              setPage(1);
+            }}
+          >
+            {t("Сбросить фильтры")}
+          </button>
         )}
       </div>
       <p className="workbook-results" role="status">

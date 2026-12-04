@@ -4,10 +4,17 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { CATALOG_PATH, readCatalogChanges } from "./lib/live-catalog";
 import { handleOrderRequest } from "./lib/order-request-server";
-import { publicSupabaseConfig, SUPABASE_CONFIG_PATH } from "./lib/supabase-config";
+import {
+  publicSupabaseConfig,
+  SUPABASE_CONFIG_PATH,
+  type PublicSupabaseConfig,
+} from "./lib/supabase-config";
 
 type ServerEntry = {
-  fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
+  fetch: (
+    request: Request,
+    opts: { context: { gapyCatalogSupabase: PublicSupabaseConfig | null } },
+  ) => Promise<Response> | Response;
 };
 
 let serverEntryPromise: Promise<ServerEntry> | undefined;
@@ -23,7 +30,9 @@ async function getServerEntry(): Promise<ServerEntry> {
 
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
+async function normalizeCatastrophicSsrResponse(
+  response: Response,
+): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
@@ -31,7 +40,9 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   const body = await response.clone().text();
   if (!isH3SwallowedErrorBody(body)) return response;
 
-  console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
+  console.error(
+    consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`),
+  );
   return new Response(renderErrorPage(), {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
@@ -40,7 +51,10 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
 function isH3SwallowedErrorBody(body: string): boolean {
   try {
-    const payload = JSON.parse(body) as { unhandled?: unknown; message?: unknown };
+    const payload = JSON.parse(body) as {
+      unhandled?: unknown;
+      message?: unknown;
+    };
     return payload.unhandled === true && payload.message === "HTTPError";
   } catch {
     return false;
@@ -51,32 +65,59 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 export default {
-  async fetch(request: Request, env: unknown, ctx: unknown) {
+  async fetch(request: Request, env: unknown) {
     try {
-      const runtime = (request as Request & {
-        runtime?: { cloudflare?: { env?: unknown } };
-      }).runtime?.cloudflare?.env ?? env ?? (typeof process !== "undefined" ? process.env : {});
+      const runtime =
+        (
+          request as Request & {
+            runtime?: { cloudflare?: { env?: unknown } };
+          }
+        ).runtime?.cloudflare?.env ??
+        env ??
+        (typeof process !== "undefined" ? process.env : {});
       const path = new URL(request.url).pathname;
-      const settings = runtime as { SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string };
-      const supabase = publicSupabaseConfig(settings.SUPABASE_URL, settings.SUPABASE_PUBLISHABLE_KEY);
+      const settings = runtime as {
+        SUPABASE_URL?: string;
+        SUPABASE_PUBLISHABLE_KEY?: string;
+      };
+      const supabase = publicSupabaseConfig(
+        settings.SUPABASE_URL,
+        settings.SUPABASE_PUBLISHABLE_KEY,
+      );
       if (path === SUPABASE_CONFIG_PATH || path === CATALOG_PATH) {
         const headers = { "Cache-Control": "no-store" };
-        if (request.method !== "GET") return new Response(null, { status: 405, headers: { ...headers, Allow: "GET" } });
-        if (path === SUPABASE_CONFIG_PATH) return Response.json(supabase, { headers });
+        if (request.method !== "GET")
+          return new Response(null, {
+            status: 405,
+            headers: { ...headers, Allow: "GET" },
+          });
+        if (path === SUPABASE_CONFIG_PATH)
+          return Response.json(supabase, { headers });
         try {
-          return Response.json(supabase ? await readCatalogChanges(supabase) : [], { headers });
+          return Response.json(
+            supabase ? await readCatalogChanges(supabase) : [],
+            { headers },
+          );
         } catch {
-          return Response.json({ error: "catalog_unavailable" }, { status: 503, headers });
+          return Response.json(
+            { error: "catalog_unavailable" },
+            { status: 503, headers },
+          );
         }
       }
 
       const orderResponse = await handleOrderRequest(
-        request, runtime as Parameters<typeof handleOrderRequest>[1], fetch, supabase,
+        request,
+        runtime as Parameters<typeof handleOrderRequest>[1],
+        fetch,
+        supabase,
       );
       if (orderResponse) return orderResponse;
 
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      const response = await handler.fetch(request, {
+        context: { gapyCatalogSupabase: supabase },
+      });
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);

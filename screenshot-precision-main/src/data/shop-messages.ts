@@ -477,4 +477,7 @@ export const shopMessages: Readonly<
     "Lead time: {duration}",
   ],
   "Технические данные": ["Tehniki maglumatlar", "Technical details"],
+  "Любое наличие": ["Ähli elýeterlilik ýagdaýlary", "Any availability"],
+  "Любая ширина": ["Ähli inler", "Any width"],
+  "Любое открывание": ["Ähli açylyş taraplary", "Any opening side"],
 };

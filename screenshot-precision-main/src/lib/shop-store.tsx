@@ -70,20 +70,29 @@ const ShopContext = createContext<ShopContextValue | null>(null);
 export function ShopProvider({
   children,
   liveCatalog = false,
+  initialCatalogChanges = null,
 }: {
   children: ReactNode;
   liveCatalog?: boolean;
+  initialCatalogChanges?: CatalogChange[] | null;
 }) {
   const { t, productText } = useShopLocale();
   const [state, setState] = useState<ShopState>(EMPTY);
   const [hydrated, setHydrated] = useState(false);
-  const [changes, setChanges] = useState<CatalogChange[]>([]);
+  const [changes, setChanges] = useState<CatalogChange[]>(
+    () => initialCatalogChanges ?? [],
+  );
   const [catalogStatus, setCatalogStatus] = useState<
     ShopContextValue["catalogStatus"]
-  >(liveCatalog ? "loading" : "ready");
+  >(liveCatalog && initialCatalogChanges === null ? "loading" : "ready");
 
   useEffect(() => {
     if (!liveCatalog) return;
+    if (initialCatalogChanges !== null) {
+      setChanges(initialCatalogChanges);
+      setCatalogStatus("ready");
+      return;
+    }
     const controller = new AbortController();
     async function loadCatalog() {
       try {
@@ -106,7 +115,7 @@ export function ShopProvider({
     }
     void loadCatalog();
     return () => controller.abort();
-  }, [liveCatalog]);
+  }, [liveCatalog, initialCatalogChanges]);
 
   const snapshot = useMemo(() => applyCatalogChanges(changes), [changes]);
   const productIndex = useMemo(

@@ -141,17 +141,15 @@ describe("Catalog administration", () => {
   it("shows availability and lead time only on the matching Excel variant", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          Response.json([
-            {
-              id: "excel-175",
-              hidden: false,
-              patch: { availability: "order", leadTimeDays: 14 },
-            },
-          ]),
-        ),
+      vi.fn().mockResolvedValue(
+        Response.json([
+          {
+            id: "excel-175",
+            hidden: false,
+            patch: { availability: "order", leadTimeDays: 14 },
+          },
+        ]),
+      ),
     );
     render(
       <ShopProvider liveCatalog>
@@ -178,6 +176,19 @@ describe("Catalog administration", () => {
       within(left.closest("article")!).queryByText(/Срок поставки/),
     ).not.toBeInTheDocument();
 
+    fireEvent.change(screen.getByRole("combobox", { name: "Ширина, мм" }), {
+      target: { value: "860" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "Открывание" }), {
+      target: { value: "Правые" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "Наличие" }), {
+      target: { value: "order" },
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("Найдено позиций: 1");
+    expect(
+      screen.queryByRole("button", { name: /Строка Excel 173$/ }),
+    ).not.toBeInTheDocument();
     fireEvent.click(right);
     expect(
       within(screen.getByRole("dialog")).getByText("Срок поставки: 14 дней"),

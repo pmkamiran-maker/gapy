@@ -1161,3 +1161,12 @@
     flex-direction: column;
   }
 }
+
+.catalog-fit-filters {
+  margin-top: 0.6rem;
+}
+
+.catalog-fit-filters button {
+  color: var(--shop-olive-dark);
+  padding: 0.6rem 0.25rem;
+}
