@@ -14,7 +14,9 @@ import {
 } from "lucide-react";
 import { Toaster } from "sonner";
 
-import showroom from "@/assets/work-1.jpg";
+import showroom from "@/assets/showroom-1040.webp";
+import showroomSmall from "@/assets/showroom-540.webp";
+import hardwarePreview from "@/assets/hardware-preview.webp";
 import type { Product } from "@/data/catalog";
 import { useShop } from "@/lib/shop-store";
 import { DELIVERY_PRICE, FREE_DELIVERY_FROM, STORE } from "@/lib/store-config";
@@ -36,6 +38,20 @@ const SERVICES = [
     title: "Установка",
   },
 ];
+
+const CATALOG_LINKS = [
+  {
+    category: "wood",
+    title: "Деревянные двери",
+    image: "/catalog-doors/egger-oak.webp",
+  },
+  {
+    category: "steel",
+    title: "Стальные двери",
+    image: "/catalog-doors/steel-single.webp",
+  },
+  { category: "hardware", title: "Фурнитура", image: hardwarePreview },
+] as const;
 
 function Brand() {
   const { t } = useShopLocale();
@@ -181,11 +197,33 @@ export function Storefront({
                 <img
                   className="shop-hero-image"
                   src={showroom}
+                  srcSet={`${showroomSmall} 540w, ${showroom} 1040w`}
+                  sizes="(max-width: 620px) 100vw, 58vw"
                   alt={t("Деревянные раздвижные двери в светлой гостиной")}
                   fetchPriority="high"
                 />
               </div>
             </section>
+            <nav
+              className="shop-wrap shop-category-links"
+              aria-label={t("Категории каталога")}
+            >
+              {CATALOG_LINKS.map(({ category, title, image }) => (
+                <a
+                  key={category}
+                  href={`/doors?category=${category}#door-search`}
+                >
+                  <img
+                    src={image}
+                    alt=""
+                    width="72"
+                    height="78"
+                    loading="lazy"
+                  />
+                  <span>{t(title)}</span>
+                </a>
+              ))}
+            </nav>
             <section
               id="services"
               className="shop-services shop-wrap"

@@ -1,4 +1,4 @@
-import { ChevronDown, DoorClosed, Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ProductCard } from "@/components/shop/product-card";
@@ -34,7 +34,7 @@ import { STORE } from "@/lib/store-config";
 export const DOOR_CATALOG_TITLE = "Каталог дверей и фурнитуры";
 
 type Source = "all" | "priceList" | "demo";
-type Category = CatalogKind | CatalogSlug;
+export type Category = CatalogKind | CatalogSlug;
 
 const groups: Record<CatalogKind, string> = {
   wood: "Деревянные двери",
@@ -42,6 +42,17 @@ const groups: Record<CatalogKind, string> = {
   hardware: "Фурнитура",
   trim: "Погонаж",
 };
+
+function catalogPrice(locale: string, price: number) {
+  return `${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price)} USD`;
+}
+
+function positionSize(item: CatalogPosition) {
+  return (
+    item.namedSize?.replaceAll("×", " × ") ??
+    (item.width && item.height ? `${item.width} × ${item.height}` : "")
+  );
+}
 
 function PositionAvailability({ item }: { item: CatalogPosition }) {
   const { t, locale } = useShopLocale();
@@ -76,10 +87,8 @@ function DoorDetails({
   restoreFocus: (event: Event) => void;
 }) {
   const { t, locale } = useShopLocale();
-  const price = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  const size = positionSize(item);
+  const price = catalogPrice(locale, item.price);
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
       <DialogContent
@@ -96,73 +105,86 @@ function DoorDetails({
             <DialogDescription className="shop-dialog-description">
               {t(item.detail)}
             </DialogDescription>
+            <strong className="catalog-position-price">{price}</strong>
+            {(size || item.opening) && (
+              <p className="catalog-position-spec">
+                {[size && `${size} ${t("мм")}`, item.opening && t(item.opening)]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            )}
             <PositionAvailability item={item} />
             {item.image.startsWith("/catalog-doors/") && (
               <p>{t("Иллюстрация по описанию")}</p>
             )}
           </div>
         </div>
-        <div
-          className="shop-comparison"
-          role="region"
-          aria-label={t("Размеры и цены")}
-          tabIndex={0}
-        >
-          <table className="workbook-variants">
-            <thead>
-              <tr>
-                <th scope="col">{t("Строка Excel")}</th>
-                <th scope="col">{t("Ширина × высота, мм")}</th>
-                <th scope="col">{t("Размер в названии")}</th>
-                <th scope="col">{t("Поле «Длина»")}</th>
-                <th scope="col">{t("Открывание")}</th>
-                <th scope="col">{item.row ? "50% · USD" : t("Цена, USD")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">{item.row ?? "—"}</th>
-                <td>
-                  {item.width && item.height
-                    ? `${item.width} × ${item.height}`
-                    : "—"}
-                </td>
-                <td>
-                  {item.namedSize ?? item.namedWidth ?? "—"}
-                  {item.namedWidth !== undefined &&
-                    item.namedWidth !== item.width && (
-                      <strong className="workbook-discrepancy">
-                        {t("Ширина расходится")}
-                      </strong>
-                    )}
-                </td>
-                <td>{item.listedLength ?? "—"}</td>
-                <td>{item.opening ? t(item.opening) : "—"}</td>
-                <td>{price.format(item.price)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        {item.row && (
-          <p className="workbook-note">
-            {t(
-              "Размеры показаны по исходным записям. Подпись «см» в Excel интерпретирована как «мм» для ширины и высоты.",
-            )}
-          </p>
-        )}
+        <details className="catalog-technical">
+          <summary>{t("Технические данные")}</summary>
+          <div
+            className="shop-comparison"
+            role="region"
+            aria-label={t("Размеры и цены")}
+            tabIndex={0}
+          >
+            <table className="workbook-variants">
+              <thead>
+                <tr>
+                  <th scope="col">{t("Строка Excel")}</th>
+                  <th scope="col">{t("Ширина × высота, мм")}</th>
+                  <th scope="col">{t("Размер в названии")}</th>
+                  <th scope="col">{t("Поле «Длина»")}</th>
+                  <th scope="col">{t("Открывание")}</th>
+                  <th scope="col">{item.row ? "50% · USD" : t("Цена, USD")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">{item.row ?? "—"}</th>
+                  <td>
+                    {item.width && item.height
+                      ? `${item.width} × ${item.height}`
+                      : "—"}
+                  </td>
+                  <td>
+                    {item.namedSize ?? item.namedWidth ?? "—"}
+                    {item.namedWidth !== undefined &&
+                      item.namedWidth !== item.width && (
+                        <strong className="workbook-discrepancy">
+                          {t("Ширина расходится")}
+                        </strong>
+                      )}
+                  </td>
+                  <td>{item.listedLength ?? "—"}</td>
+                  <td>{item.opening ? t(item.opening) : "—"}</td>
+                  <td>{price}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {item.row && (
+            <p className="workbook-note">
+              {t(
+                "Размеры показаны по исходным записям. Подпись «см» в Excel интерпретирована как «мм» для ширины и высоты.",
+              )}
+            </p>
+          )}
+        </details>
       </DialogContent>
     </Dialog>
   );
 }
 
 export function DoorCatalog({
+  initialCategory = "all",
   onProduct,
 }: {
+  initialCategory?: Category;
   onProduct: (product: Product) => void;
 }) {
-  const { t, productText } = useShopLocale();
+  const { t, locale, productText } = useShopLocale();
   const { positions, products, catalogStatus } = useShop();
-  const [category, setCategory] = useState<Category>("all");
+  const [category, setCategory] = useState<Category>(initialCategory);
   const [source, setSource] = useState<Source>("all");
   const [sort, setSort] = useState<SortKey>("popular");
   const [stock, setStock] = useState(false);
@@ -227,27 +249,8 @@ export function DoorCatalog({
 
   return (
     <div className="shop-wrap workbook-main">
-      <header className="workbook-header">
-        <div className="workbook-header-copy">
-          <p className="workbook-brand">
-            <DoorClosed size={24} aria-hidden="true" /> {t(STORE.name)}
-          </p>
-          <h1>{t(DOOR_CATALOG_TITLE)}</h1>
-        </div>
-        <div className="workbook-cover" aria-hidden="true">
-          <img
-            src="/catalog-doors/egger-oak.webp"
-            alt=""
-            width={150}
-            height={200}
-          />
-          <img
-            src="/catalog-doors/steel-single.webp"
-            alt=""
-            width={150}
-            height={200}
-          />
-        </div>
+      <header className="catalog-heading">
+        <h1>{t(DOOR_CATALOG_TITLE)}</h1>
       </header>
       <p className="workbook-note">
         {t(
@@ -361,7 +364,7 @@ export function DoorCatalog({
       {catalogStatus === "ready" &&
         (items.length ? (
           <div className="shop-grid workbook-grid">
-            {items.map((entry) => {
+            {items.map((entry, index) => {
               if (entry.source === "demo") {
                 return (
                   <ProductCard
@@ -372,12 +375,14 @@ export function DoorCatalog({
                 );
               }
               const { item } = entry;
+              const size = positionSize(item);
               return (
                 <article className="shop-card" key={item.id}>
                   <img
                     src={item.image}
                     alt=""
-                    loading="lazy"
+                    loading={current === 1 && index < 4 ? "eager" : "lazy"}
+                    decoding="async"
                     width={314}
                     height={418}
                   />
@@ -385,18 +390,19 @@ export function DoorCatalog({
                     <p className="shop-card-brand">{t(groups[item.kind])}</p>
                     <h2>{t(item.name)}</h2>
                     <p>{t(item.detail)}</p>
-                    {(item.namedSize ||
-                      (item.width && item.height) ||
-                      item.opening) && (
-                      <p>
-                        {item.namedSize ??
-                          (item.width && item.height
-                            ? `${item.width} × ${item.height}`
-                            : "")}{" "}
-                        {item.width && item.height ? t("мм") : ""}
-                        {item.opening && ` · ${t(item.opening)}`}
+                    {(size || item.opening) && (
+                      <p className="catalog-position-spec">
+                        {[
+                          size && `${size} ${t("мм")}`,
+                          item.opening && t(item.opening),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </p>
                     )}
+                    <strong className="catalog-position-price">
+                      {catalogPrice(locale, item.price)}
+                    </strong>
                     <PositionAvailability item={item} />
                     <button
                       type="button"

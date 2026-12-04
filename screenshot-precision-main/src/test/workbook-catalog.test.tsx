@@ -57,6 +57,7 @@ describe("Workbook door catalog", () => {
         name: "Размеры и цены для Y10 · Полуторная (в тон) · Строка Excel 175",
       }),
     );
+    fireEvent.click(screen.getByText("Технические данные"));
     const table = within(screen.getByRole("table"));
     expect(
       table.queryByRole("rowheader", { name: "173" }),
@@ -73,6 +74,6 @@ describe("Workbook door catalog", () => {
     expect(mismatched.getByText("860 × 2050")).toBeInTheDocument();
     expect(mismatched.getByText("Ширина расходится")).toBeInTheDocument();
     expect(mismatched.queryByText("239,42")).not.toBeInTheDocument();
-    expect(mismatched.getByText("247,68")).toBeInTheDocument();
+    expect(mismatched.getByText("247,68 USD")).toBeInTheDocument();
   });
 });

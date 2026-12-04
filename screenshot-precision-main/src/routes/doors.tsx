@@ -9,15 +9,31 @@ import { ShopProvider } from "@/lib/shop-store";
 import { STORE } from "@/lib/store-config";
 
 export const Route = createFileRoute("/doors")({
+  validateSearch: (search: Record<string, unknown>) =>
+    ({
+      category:
+        search["category"] === "wood" ||
+        search["category"] === "steel" ||
+        search["category"] === "hardware"
+          ? search["category"]
+          : undefined,
+    }) as { category: "wood" | "steel" | "hardware" | undefined },
   head: () => ({ meta: [{ title: `${DOOR_CATALOG_TITLE} — ${STORE.name}` }] }),
   component: Doors,
 });
 
 function Doors() {
+  const { category } = Route.useSearch();
   return (
     <ShopProvider liveCatalog>
       <Storefront
-        catalog={(openProduct) => <DoorCatalog onProduct={openProduct} />}
+        catalog={(openProduct) => (
+          <DoorCatalog
+            key={category}
+            initialCategory={category ?? "all"}
+            onProduct={openProduct}
+          />
+        )}
       />
     </ShopProvider>
   );

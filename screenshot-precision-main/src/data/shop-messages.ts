@@ -476,4 +476,5 @@ export const shopMessages: Readonly<
     "Eltip beriş möhleti: {duration}",
     "Lead time: {duration}",
   ],
+  "Технические данные": ["Tehniki maglumatlar", "Technical details"],
 };
