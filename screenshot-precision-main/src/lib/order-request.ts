@@ -4,18 +4,20 @@ export const ORDER_REQUEST_PATH = "/api/order-requests";
 
 const optionalAddress = z.string().trim().max(240);
 
+export const contactPhoneSchema = z
+  .string()
+  .trim()
+  .max(30)
+  .regex(/^\+?[0-9 ()-]+$/)
+  .refine((value) => {
+    const digits = value.replace(/\D/g, "").length;
+    return digits >= 7 && digits <= 15;
+  });
+
 export const orderFields = z
   .object({
     name: z.string().trim().min(2).max(100),
-    phone: z
-      .string()
-      .trim()
-      .max(30)
-      .regex(/^\+?[0-9 ()-]+$/)
-      .refine((value) => {
-        const digits = value.replace(/\D/g, "").length;
-        return digits >= 7 && digits <= 15;
-      }),
+    phone: contactPhoneSchema,
     fulfillment: z.enum(["delivery", "pickup"]),
     address: optionalAddress,
     measure: z.boolean(),

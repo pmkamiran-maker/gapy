@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type FormEvent,
+} from "react";
 
 import { LanguagePicker } from "@/components/shop/language-picker";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -283,7 +289,7 @@ function CatalogEditor({
   );
 }
 
-type ReadyAuth = Extract<AuthState, { status: "ready" }>;
+export type ReadyAuth = Extract<AuthState, { status: "ready" }>;
 
 function CatalogManagement({ auth }: { auth: ReadyAuth }) {
   const { t, locale } = useShopLocale();
@@ -564,14 +570,20 @@ function CatalogManagement({ auth }: { auth: ReadyAuth }) {
   );
 }
 
-export function AdminCatalog() {
+export function AdminPage({
+  title,
+  children,
+}: {
+  title: string;
+  children: (auth: ReadyAuth) => ReactNode;
+}) {
   const { t } = useShopLocale();
   const [auth] = useShopAuth();
   const admin = useCatalogAdmin(auth);
 
   useEffect(() => {
-    document.title = t(ADMIN_TITLE);
-  }, [t]);
+    document.title = t(title);
+  }, [t, title]);
 
   return (
     <div className="shop catalog-admin">
@@ -582,7 +594,26 @@ export function AdminCatalog() {
         </div>
       </div>
       <main className="shop-wrap catalog-admin-main">
-        <h1>{t(ADMIN_TITLE)}</h1>
+        {admin && (
+          <nav
+            className="catalog-admin-nav"
+            aria-label={t("Управление магазином")}
+          >
+            <a
+              href="/admin"
+              aria-current={title === ADMIN_TITLE ? "page" : undefined}
+            >
+              {t(ADMIN_TITLE)}
+            </a>
+            <a
+              href="/admin/requests"
+              aria-current={title === ADMIN_TITLE ? undefined : "page"}
+            >
+              {t("Заявки покупателей")}
+            </a>
+          </nav>
+        )}
+        <h1>{t(title)}</h1>
         {auth.status === "loading" || admin === undefined ? (
           <p role="status">{t("Проверяем подключение…")}</p>
         ) : auth.status !== "ready" || !auth.session ? (
@@ -594,9 +625,17 @@ export function AdminCatalog() {
             {t("Для этого аккаунта нет доступа к управлению каталогом.")}
           </p>
         ) : (
-          <CatalogManagement auth={auth} />
+          children(auth)
         )}
       </main>
     </div>
+  );
+}
+
+export function AdminCatalog() {
+  return (
+    <AdminPage title={ADMIN_TITLE}>
+      {(auth) => <CatalogManagement auth={auth} />}
+    </AdminPage>
   );
 }

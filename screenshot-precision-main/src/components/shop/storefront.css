@@ -1170,3 +1170,64 @@
   color: var(--shop-olive-dark);
   padding: 0.6rem 0.25rem;
 }
+
+.catalog-position-actions,
+.position-request-fields,
+.catalog-admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.catalog-position-actions {
+  align-self: end;
+}
+
+.catalog-position-actions button {
+  white-space: normal;
+}
+
+.position-request-form .position-request-fields {
+  display: flex;
+  align-items: flex-end;
+}
+
+.position-request-fields label {
+  flex: 1 1 12rem;
+}
+
+.position-request-success {
+  background: #eee9dd;
+  border-radius: 5px;
+  padding: 0.9rem;
+}
+
+.catalog-admin-nav a {
+  padding: 0.6rem 0.8rem;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.catalog-admin-nav a[aria-current="page"] {
+  background: var(--shop-olive);
+  color: white;
+}
+
+.request-inbox-table td:last-child button {
+  display: block;
+  text-decoration: underline;
+  margin-top: 0.3rem;
+}
+
+.shop-pagination > span {
+  align-self: center;
+  padding-inline: 0.4rem;
+}
+
+@media (max-width: 480px) {
+  .catalog-position-actions button {
+    width: 100%;
+    text-align: center;
+  }
+}

@@ -1,6 +1,7 @@
 import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { PositionRequestForm } from "@/components/shop/position-request-form";
 import { ProductCard } from "@/components/shop/product-card";
 import {
   CATALOG_SLUGS,
@@ -81,14 +82,17 @@ function PositionAvailability({ item }: { item: CatalogPosition }) {
 
 function DoorDetails({
   item,
+  requestOpen,
   close,
   restoreFocus,
 }: {
   item: CatalogPosition;
+  requestOpen: boolean;
   close: () => void;
   restoreFocus: (event: Event) => void;
 }) {
   const { t, locale } = useShopLocale();
+  const [requesting, setRequesting] = useState(requestOpen);
   const size = positionSize(item);
   const price = catalogPrice(locale, item.price);
   return (
@@ -121,6 +125,17 @@ function DoorDetails({
             )}
           </div>
         </div>
+        {requesting ? (
+          <PositionRequestForm positionId={item.id} />
+        ) : (
+          <button
+            className="shop-button"
+            type="button"
+            onClick={() => setRequesting(true)}
+          >
+            {t("Уточнить наличие и заказать")}
+          </button>
+        )}
         <details className="catalog-technical">
           <summary>{t("Технические данные")}</summary>
           <div
@@ -196,7 +211,10 @@ export function DoorCatalog({
   const [openingSide, setOpeningSide] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<CatalogPosition | null>(null);
+  const [selected, setSelected] = useState<{
+    item: CatalogPosition;
+    requestOpen: boolean;
+  } | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -499,21 +517,33 @@ export function DoorCatalog({
                       {catalogPrice(locale, item.price)}
                     </strong>
                     <PositionAvailability item={item} />
-                    <button
-                      type="button"
-                      className="shop-button"
-                      onClick={(event) => {
-                        opener.current = event.currentTarget;
-                        setSelected(item);
-                      }}
-                      aria-label={t("Размеры и цены для {name}", {
-                        name: item.row
-                          ? `${t(item.name)} · ${t(item.detail)} · ${t("Строка Excel")} ${item.row}`
-                          : t(item.name),
-                      })}
-                    >
-                      {t("Размеры и цены")}
-                    </button>
+                    <div className="catalog-position-actions">
+                      <button
+                        type="button"
+                        className="shop-button"
+                        onClick={(event) => {
+                          opener.current = event.currentTarget;
+                          setSelected({ item, requestOpen: true });
+                        }}
+                      >
+                        {t("Оставить заявку")}
+                      </button>
+                      <button
+                        type="button"
+                        className="shop-text-link"
+                        onClick={(event) => {
+                          opener.current = event.currentTarget;
+                          setSelected({ item, requestOpen: false });
+                        }}
+                        aria-label={t("Размеры и цены для {name}", {
+                          name: item.row
+                            ? `${t(item.name)} · ${t(item.detail)} · ${t("Строка Excel")} ${item.row}`
+                            : t(item.name),
+                        })}
+                      >
+                        {t("Размеры и цены")}
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
@@ -544,7 +574,8 @@ export function DoorCatalog({
       )}
       {selected && (
         <DoorDetails
-          item={selected}
+          item={selected.item}
+          requestOpen={selected.requestOpen}
           close={() => setSelected(null)}
           restoreFocus={(event) => {
             event.preventDefault();

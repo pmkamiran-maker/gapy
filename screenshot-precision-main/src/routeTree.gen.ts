@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DoorsRouteImport } from './routes/doors'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AdminRequestsRouteImport } from './routes/admin_.requests'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRequestsRoute = AdminRequestsRouteImport.update({
+  id: '/admin_/requests',
+  path: '/admin/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/doors': typeof DoorsRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/admin/requests': typeof AdminRequestsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/doors': typeof DoorsRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/admin/requests': typeof AdminRequestsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,22 @@ export interface FileRoutesById {
   '/doors': typeof DoorsRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/admin_/requests': typeof AdminRequestsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/doors' | '/login' | '/register'
+  fullPaths:
+    '/' | '/admin' | '/doors' | '/login' | '/register' | '/admin/requests'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/doors' | '/login' | '/register'
-  id: '__root__' | '/' | '/admin' | '/doors' | '/login' | '/register'
+  to: '/' | '/admin' | '/doors' | '/login' | '/register' | '/admin/requests'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/doors'
+    | '/login'
+    | '/register'
+    | '/admin_/requests'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +94,7 @@ export interface RootRouteChildren {
   DoorsRoute: typeof DoorsRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
+  AdminRequestsRoute: typeof AdminRequestsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/requests': {
+      id: '/admin_/requests'
+      path: '/admin/requests'
+      fullPath: '/admin/requests'
+      preLoaderRoute: typeof AdminRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +150,7 @@ const rootRouteChildren: RootRouteChildren = {
   DoorsRoute: DoorsRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  AdminRequestsRoute: AdminRequestsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

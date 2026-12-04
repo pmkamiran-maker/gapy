@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { CATALOG_PATH, readCatalogChanges } from "./lib/live-catalog";
+import { handleDoorRequest } from "./lib/door-request-server";
 import { handleOrderRequest } from "./lib/order-request-server";
 import {
   publicSupabaseConfig,
@@ -105,6 +106,14 @@ export default {
           );
         }
       }
+
+      const doorResponse = await handleDoorRequest(
+        request,
+        supabase,
+        (runtime as { GAPY_REQUEST_INGRESS_KEY?: string })
+          .GAPY_REQUEST_INGRESS_KEY,
+      );
+      if (doorResponse) return doorResponse;
 
       const orderResponse = await handleOrderRequest(
         request,

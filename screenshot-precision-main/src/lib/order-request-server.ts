@@ -1,3 +1,4 @@
+import { readJsonBody } from "@/lib/request-json";
 import { PRODUCTS } from "@/data/catalog";
 import { applyCatalogChanges, readCatalogChanges } from "@/lib/live-catalog";
 import type { PublicSupabaseConfig } from "@/lib/supabase-config";
@@ -32,29 +33,6 @@ function receiverUrl(value?: string) {
   }
 }
 
-async function requestBody(request: Request): Promise<unknown> {
-  if (!request.body) return undefined;
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder();
-  let size = 0;
-  let body = "";
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_PAYLOAD) {
-      await reader.cancel();
-      return undefined;
-    }
-    body += decoder.decode(value, { stream: true });
-  }
-  try {
-    return JSON.parse(body + decoder.decode());
-  } catch {
-    return undefined;
-  }
-}
-
 export async function handleOrderRequest(
   request: Request,
   env: OrderEnvironment,
@@ -79,7 +57,9 @@ export async function handleOrderRequest(
   }
   if (!receiver && !demo) return reply(503, { error: "unavailable" });
 
-  const parsed = orderRequestSchema.safeParse(await requestBody(request));
+  const parsed = orderRequestSchema.safeParse(
+    await readJsonBody(request, MAX_PAYLOAD),
+  );
   if (!parsed.success) return reply(400, { error: "invalid" });
 
   const { id, locale, contact, items } = parsed.data;
