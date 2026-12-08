@@ -1,9 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-import { LOGIN_TITLE, LoginPage } from "@/components/shop/login-page";
-import { STORE } from "@/lib/store-config";
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: `${LOGIN_TITLE} — ${STORE.name}` }] }),
-  component: LoginPage,
+  beforeLoad: () => {
+    throw redirect({ href: "/admin", reloadDocument: true });
+  },
 });

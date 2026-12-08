@@ -1,83 +1,56 @@
-import { ShopLocaleProvider, useShopLocale } from "@/lib/shop-locale";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
+function usePageLanguage() {
+  return useRouterState({
+    select: (state) =>
+      state.location.pathname.startsWith("/ru") ? "ru" : "tk",
+  });
+}
 function NotFoundComponent() {
-  const { t } = useShopLocale();
+  const lang = usePageLanguage();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">
-          {t("Страница не найдена")}
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("Возможно, адрес изменился или страница была удалена.")}
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            {t("На главную")}
-          </Link>
-        </div>
-      </div>
-    </div>
+    <main className="min-h-screen grid place-content-center p-6 text-center">
+      <h1 className="text-7xl">404</h1>
+      <h2>{lang === "ru" ? "Страница не найдена" : "Sahypa tapylmady"}</h2>
+      <a href={"/" + lang + "/catalog"}>
+        {lang === "ru" ? "Перейти в каталог" : "Kataloga geçmek"} →
+      </a>
+    </main>
   );
 }
-
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  const { t } = useShopLocale();
-  console.error(error);
-  const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
-
+function ErrorComponent({ reset }: ErrorComponentProps) {
+  const lang = usePageLanguage(),
+    router = useRouter();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          {t("Не удалось загрузить страницу")}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("Попробуйте обновить страницу или вернуться на главную.")}
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            {t("Повторить")}
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            {t("На главную")}
-          </a>
-        </div>
-      </div>
-    </div>
+    <main className="min-h-screen grid place-content-center p-6">
+      <h1>
+        {lang === "ru"
+          ? "Не удалось загрузить страницу"
+          : "Sahypany ýükläp bolmady"}
+      </h1>
+      <button
+        onClick={() => {
+          void router.invalidate();
+          reset();
+        }}
+      >
+        {lang === "ru" ? "Повторить" : "Gaýtala"}
+      </button>
+    </main>
   );
 }
-
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
     head: () => ({
@@ -112,13 +85,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 );
 
 function RootShell({ children }: { children: ReactNode }) {
+  const path = useRouterState({ select: (state) => state.location.pathname });
   return (
-    <html lang="ru">
+    <html lang={path.startsWith("/tk") ? "tk" : "ru"}>
       <head>
         <HeadContent />
       </head>
       <body>
-        <ShopLocaleProvider>{children}</ShopLocaleProvider>
+        {children}
         <Scripts />
       </body>
     </html>
