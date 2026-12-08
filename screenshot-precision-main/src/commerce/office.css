@@ -1,0 +1,218 @@
+.office {
+  background: #f6f6f0;
+}
+.office header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 4vw;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.office header span {
+  margin-left: auto;
+  font-size: 13px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  max-width: 1600px;
+  margin: auto;
+}
+.workspace aside {
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.workspace aside a {
+  padding: 8px 14px;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.workspace main {
+  min-width: 0;
+  padding: 32px 3vw;
+  background: #fff;
+  min-height: 90vh;
+}
+.office h1 {
+  font-size: clamp(36px, 4vw, 58px);
+  margin: 0 0 24px;
+}
+.office h2,
+.office h3 {
+  font-weight: 650;
+  font-size: 22px;
+  margin: 14px 0;
+}
+.office button,
+.office summary {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fafbf7;
+  color: var(--ink);
+  font-weight: 600;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.office .stack > .primary,
+.office .sign .primary {
+  background: var(--accent);
+}
+.office .commands,
+.filtersbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.filtersbar label {
+  flex: 1;
+  min-width: 120px;
+}
+.office .stack {
+  max-width: 850px;
+}
+.office fieldset,
+.office details {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 13px;
+  margin: 4px 0;
+}
+.office details summary {
+  border: 0;
+}
+.fields {
+  margin: 14px 0;
+}
+.subrow {
+  background: #f7f7f1;
+  padding: 12px;
+  margin: 8px 0;
+}
+.translations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.office legend small {
+  color: #785625;
+}
+.office td {
+  max-width: 40vw;
+  overflow-wrap: anywhere;
+}
+.office td small,
+.office td > b {
+  display: block;
+}
+.office .mini {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+}
+.office .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.stats a {
+  border: 1px solid var(--line);
+  padding: 20px;
+  text-decoration: none;
+}
+.stats strong {
+  font-size: 30px;
+  display: block;
+}
+.office.sign {
+  display: grid;
+  place-items: center;
+}
+.sign form {
+  width: min(92vw, 460px);
+  background: white;
+  border: 1px solid var(--line);
+  padding: 32px;
+}
+.office [role="status"] {
+  background: #e3efe4;
+  padding: 12px;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 16px 0;
+}
+.calendar > div {
+  border: 1px solid var(--line);
+  min-height: 70px;
+  padding: 4px;
+}
+.calendar button {
+  display: block;
+  font-size: 11px;
+  padding: 3px;
+}
+.office textarea {
+  min-height: 78px;
+}
+.office select[multiple] {
+  height: auto;
+}
+@media (max-width: 760px) {
+  .workspace {
+    display: block;
+  }
+  .workspace aside {
+    flex-direction: row;
+    overflow: auto;
+    padding: 8px;
+  }
+  .workspace aside a {
+    white-space: nowrap;
+  }
+  .workspace main {
+    padding: 18px 14px;
+  }
+  .office header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .office td {
+    max-width: 65vw;
+  }
+  .translations,
+  .fields {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .office header,
+  .office aside,
+  .office .noprint,
+  .office .commands,
+  .office [role="status"],
+  .office [role="alert"],
+  .workspace main > h1 {
+    display: none !important;
+  }
+  .workspace {
+    display: block;
+  }
+  .workspace main {
+    padding: 0;
+    min-height: 0;
+  }
+  .office {
+    background: white;
+    color: black;
+  }
+  .receiptline {
+    break-inside: avoid;
+  }
+}

@@ -4,14 +4,24 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
+    "dev": "node --env-file-if-exists=.env node_modules/vite/bin/vite.js dev",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node --env-file-if-exists=.env scripts/manage.mjs migrate",
+    "db:owner": "node --env-file-if-exists=.env scripts/manage.mjs owner",
+    "db:catalog": "node --env-file-if-exists=.env scripts/manage.mjs catalog",
+    "db:demo": "node --env-file-if-exists=.env scripts/manage.mjs demo",
+    "predev": "node scripts/optimize-assets.mjs",
+    "prebuild": "node scripts/optimize-assets.mjs",
+    "start": "node --env-file-if-exists=.env .output/server/index.mjs",
+    "test:commerce": "node --env-file-if-exists=.env scripts/test-commerce.mjs",
+    "test:restart": "node --env-file-if-exists=.env scripts/test-restart.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",
@@ -70,7 +80,11 @@
     "tw-animate-css": "^1.3.4",
     "vaul": "^1.1.2",
     "vite-tsconfig-paths": "^6.0.2",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "pg": "^8.16.3",
+    "better-auth": "^1.7.30",
+    "csv-parse": "^6.1.0",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
@@ -93,6 +107,10 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.73.0",
     "vite": "8.1.7",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "@types/pg": "^8.15.5"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

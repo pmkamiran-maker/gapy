@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-import { AdminCatalog, ADMIN_TITLE } from "@/components/shop/admin-catalog";
-
+import { Office } from "@/commerce/Office";
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [{ title: ADMIN_TITLE }, { name: "robots", content: "noindex" }],
+    meta: [
+      { title: "BERK GAPY · Управление магазином" },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
   }),
-  component: AdminCatalog,
+  component: Office,
 });
