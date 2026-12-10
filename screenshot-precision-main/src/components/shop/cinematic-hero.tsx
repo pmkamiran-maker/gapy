@@ -120,6 +120,7 @@ export function CinematicHero() {
     video.pause();
     if (video.readyState >= 2) onVideoReady();
     video.addEventListener("loadeddata", onVideoReady);
+    video.addEventListener("seeked", schedule);
     video.addEventListener("error", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
@@ -129,6 +130,7 @@ export function CinematicHero() {
     return () => {
       if (frameId) cancelAnimationFrame(frameId);
       video.removeEventListener("loadeddata", onVideoReady);
+      video.removeEventListener("seeked", schedule);
       video.removeEventListener("error", schedule);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
