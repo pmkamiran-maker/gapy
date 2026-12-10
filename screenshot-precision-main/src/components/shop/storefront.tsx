@@ -14,14 +14,13 @@ import {
 } from "lucide-react";
 import { Toaster } from "sonner";
 
-import showroom from "@/assets/showroom-1040.webp";
-import showroomSmall from "@/assets/showroom-540.webp";
-import hardwarePreview from "@/assets/hardware-preview.webp";
 import type { Product } from "@/data/catalog";
 import { useShop } from "@/lib/shop-store";
 import { DELIVERY_PRICE, FREE_DELIVERY_FROM, STORE } from "@/lib/store-config";
 
 import { LanguagePicker } from "./language-picker";
+import { CinematicHero } from "./cinematic-hero";
+import { DoorCatalog } from "./door-catalog";
 import { ProductDetails, ShopPanel, type Panel } from "./shop-dialogs";
 
 const SERVICES = [
@@ -39,19 +38,6 @@ const SERVICES = [
   },
 ];
 
-const CATALOG_LINKS = [
-  {
-    category: "wood",
-    title: "Деревянные двери",
-    image: "/catalog-doors/egger-oak.webp",
-  },
-  {
-    category: "steel",
-    title: "Стальные двери",
-    image: "/catalog-doors/steel-single.webp",
-  },
-  { category: "hardware", title: "Фурнитура", image: hardwarePreview },
-] as const;
 
 function Brand() {
   const { t } = useShopLocale();
@@ -100,7 +86,7 @@ export function Storefront({
   }
 
   return (
-    <div className="shop" id="top">
+    <div className={catalog ? "shop" : "shop shop--home"} id="top">
       <a className="shop-skip" href="#storefront-main">
         {t("Перейти к содержимому")}
       </a>
@@ -175,55 +161,10 @@ export function Storefront({
           catalog(openProduct)
         ) : (
           <>
-            <section
-              className="shop-hero shop-wrap"
-              aria-labelledby="hero-title"
-            >
-              <div className="shop-hero-inner">
-                <div className="shop-hero-copy">
-                  <p className="shop-kicker">
-                    {t("Двери и фурнитура в Ашхабаде")}
-                  </p>
-                  <h1 id="hero-title">{t("Двери для вашего дома")}</h1>
-                  <p className="shop-hero-text">
-                    {t(
-                      "Подберите межкомнатные и входные двери, ручки и комплектующие для вашего интерьера.",
-                    )}
-                  </p>
-                  <a className="shop-button" href="/doors">
-                    {t("Смотреть каталог")}
-                  </a>
-                </div>
-                <img
-                  className="shop-hero-image"
-                  src={showroom}
-                  srcSet={`${showroomSmall} 540w, ${showroom} 1040w`}
-                  sizes="(max-width: 620px) 100vw, 58vw"
-                  alt={t("Деревянные раздвижные двери в светлой гостиной")}
-                  fetchPriority="high"
-                />
-              </div>
+            <CinematicHero />
+            <section className="berk-full-catalog" id="berk-full-catalog">
+              <DoorCatalog initialSource="priceList" embedded onProduct={openProduct} />
             </section>
-            <nav
-              className="shop-wrap shop-category-links"
-              aria-label={t("Категории каталога")}
-            >
-              {CATALOG_LINKS.map(({ category, title, image }) => (
-                <a
-                  key={category}
-                  href={`/doors?category=${category}#door-search`}
-                >
-                  <img
-                    src={image}
-                    alt=""
-                    width="72"
-                    height="78"
-                    loading="lazy"
-                  />
-                  <span>{t(title)}</span>
-                </a>
-              ))}
-            </nav>
             <section
               id="services"
               className="shop-services shop-wrap"

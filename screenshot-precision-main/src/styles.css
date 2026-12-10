@@ -6,6 +6,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./components/shop/storefront.css";
+@import "./components/shop/cinematic-hero.css";
 
 @custom-variant dark (&:is(.dark *));
 

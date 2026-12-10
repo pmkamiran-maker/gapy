@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Storefront } from "@/components/shop/storefront";
 import { ShopProvider } from "@/lib/shop-store";
 
-const title = "Портал — двери и фурнитура в Ашхабаде";
+const title = "Berk Gapy — двери и фурнитура в Ашхабаде";
 const description =
   "Межкомнатные и входные двери, ручки и комплектующие. Подберите модель, сравните варианты и рассчитайте стоимость комплекта.";
 

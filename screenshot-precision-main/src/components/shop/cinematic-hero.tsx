@@ -1,0 +1,211 @@
+import { useEffect, useRef } from "react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { useShopLocale } from "@/lib/shop-locale";
+import hardwarePreview from "@/assets/hardware-preview.webp";
+
+/** User-supplied cinematic door video, optimised for random-access scroll scrubbing. */
+const HERO_VIDEO = "/media/berk-gapy-scroll.mp4";
+const HERO_POSTER = "/media/berk-gapy-poster.webp";
+
+const copy = {
+  ru: {
+    kicker: "Архитектура начинается с деталей",
+    title: "Откройте новое пространство.",
+    description: "Современные двери для вашего интерьера.",
+    catalog: "Смотреть каталог",
+    consultation: "Получить консультацию",
+    scroll: "Прокрутите вниз",
+    section: "Коллекции дверей",
+    intro: "Найдите дверь, которая подчеркнёт ваш интерьер.",
+    wood: "Деревянные двери",
+    steel: "Стальные двери",
+    hardware: "Фурнитура",
+    all: "Все товары и фильтры",
+    from: "Реальный ассортимент магазина",
+  },
+  tk: {
+    kicker: "Binagärlik jikme-jikliklerden başlanýar",
+    title: "Täze giňişligi açyň.",
+    description: "Içki giňişligiňiz üçin döwrebap gapylar.",
+    catalog: "Katalogy görmek",
+    consultation: "Maslahat almak",
+    scroll: "Aşak süýşüriň",
+    section: "Gapy kolleksiýalary",
+    intro: "Içki bezegiňize laýyk gapyny saýlaň.",
+    wood: "Agaç gapylar",
+    steel: "Polat gapylar",
+    hardware: "Gapy esbaplary",
+    all: "Ähli harytlar we süzgüçler",
+    from: "Dükanyň hakyky harytlary",
+  },
+  en: {
+    kicker: "Architecture begins with details",
+    title: "Open a new space.",
+    description: "Contemporary doors for your interior.",
+    catalog: "Explore the catalog",
+    consultation: "Get advice",
+    scroll: "Scroll to explore",
+    section: "Door collections",
+    intro: "Find the door that complements your space.",
+    wood: "Wooden doors",
+    steel: "Steel doors",
+    hardware: "Door hardware",
+    all: "All products and filters",
+    from: "Browse the actual store range",
+  },
+} as const;
+
+const categories = [
+  { key: "wood", image: "/catalog-doors/egger-oak.webp", label: "wood" },
+  { key: "steel", image: "/catalog-doors/steel-single.webp", label: "steel" },
+  { key: "hardware", image: hardwarePreview, label: "hardware" },
+] as const;
+
+export function CinematicHero() {
+  const { locale } = useShopLocale();
+  const c = copy[locale] ?? copy.ru;
+  const storyRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const story = storyRef.current;
+    const video = videoRef.current;
+    if (!story || !video) return;
+
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frameId = 0;
+    let lastSeek = 0;
+    let lastTarget = -1;
+    const store = story.closest(".shop");
+    const clamp = (n: number) => Math.max(0, Math.min(1, n));
+
+    const update = () => {
+      frameId = 0;
+      const room = Math.max(1, story.offsetHeight - window.innerHeight);
+      const progress = clamp(-story.getBoundingClientRect().top / room);
+      const reduced = media.matches;
+      const fade = reduced ? 1 : clamp(1 - progress / 0.27);
+      const wipe = reduced ? 0 : clamp((progress - 0.80) / 0.20);
+      const videoProgress = clamp(progress / 0.80);
+
+      story.style.setProperty("--berk-intro-opacity", String(fade));
+      story.style.setProperty("--berk-wipe-y", `${(1 - wipe) * 100}%`);
+      story.style.setProperty("--berk-collection-opacity", String(clamp((wipe - 0.15) * 1.6)));
+      story.style.setProperty("--berk-video-scale", String(1.07 - 0.07 * videoProgress));
+      story.style.setProperty("--berk-video-fade", String(clamp(1 - wipe * 1.9)));
+      story.style.setProperty("--berk-progress", `${Math.round(videoProgress * 100)}%`);
+      store?.classList.toggle("shop--catalog-visible", progress > 0.90 || story.getBoundingClientRect().bottom < 90);
+
+      if (reduced || !Number.isFinite(video.duration) || video.duration <= 0 || video.readyState < 2) return;
+      const target = videoProgress * Math.max(0, video.duration - 0.04);
+      const now = performance.now();
+      // Cap seeks to avoid repeatedly decoding dozens of nearby video frames.
+      if (now - lastSeek >= 85 && Math.abs(target - lastTarget) >= 0.075 && !video.seeking) {
+        try {
+          video.currentTime = target;
+          lastTarget = target;
+          lastSeek = now;
+        } catch {
+          // Keep the poster and the catalog usable on restricted browsers.
+        }
+      }
+    };
+    const schedule = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(update);
+    };
+    const onVideoReady = () => {
+      story.classList.add("berk-video-ready");
+      schedule();
+    };
+    video.pause();
+    if (video.readyState >= 2) onVideoReady();
+    video.addEventListener("loadeddata", onVideoReady);
+    video.addEventListener("error", schedule);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    media.addEventListener("change", schedule);
+    schedule();
+
+    return () => {
+      if (frameId) cancelAnimationFrame(frameId);
+      video.removeEventListener("loadeddata", onVideoReady);
+      video.removeEventListener("error", schedule);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      media.removeEventListener("change", schedule);
+      store?.classList.remove("shop--catalog-visible");
+    };
+  }, []);
+
+  return (
+    <>
+      <section className="berk-scroll-story" ref={storyRef} aria-label="Berk Gapy">
+        <div className="berk-scroll-stage">
+          <div className="berk-scene" style={{ backgroundImage: `url(${HERO_POSTER})` }}>
+            <video
+              className="berk-scene-video"
+              ref={videoRef}
+              src={HERO_VIDEO}
+              preload="auto"
+              muted
+              playsInline
+              poster={HERO_POSTER}
+              aria-hidden="true"
+            />
+          </div>
+          <div className="berk-scene-shade" aria-hidden="true" />
+          <div className="berk-scene-copy">
+            <span className="berk-scene-eyebrow">{c.kicker}</span>
+            <h1>{c.title}</h1>
+            <p>{c.description}</p>
+            <div className="berk-scene-actions">
+              <a className="berk-action berk-action-primary" href="#berk-collections">
+                {c.catalog} <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+              <a className="berk-action berk-action-outline" href="tel:+99365597932">
+                {c.consultation}
+              </a>
+            </div>
+          </div>
+          <div className="berk-scroll-cue" aria-hidden="true">
+            <ArrowDown size={17} /> <span>{c.scroll}</span>
+            <span className="berk-scroll-meter"><span /></span>
+          </div>
+          <div className="berk-scene-wipe" aria-hidden="true">
+            <div>
+              <span>BERK GAPY</span>
+              <strong>{c.section}</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="berk-collections" id="berk-collections" aria-labelledby="berk-collections-title">
+        <div className="shop-wrap">
+          <div className="berk-collections-header">
+            <div>
+              <span className="berk-section-kicker">BERK GAPY / COLLECTIONS</span>
+              <h2 id="berk-collections-title">{c.section}</h2>
+              <p>{c.intro}</p>
+            </div>
+            <a href="#berk-full-catalog">{c.all} <ArrowUpRight size={17} aria-hidden="true" /></a>
+          </div>
+          <div className="berk-category-grid">
+            {categories.map((category) => (
+              <a
+                key={category.key}
+                className="berk-category-card"
+                href={`/doors?category=${category.key}#door-search`}
+              >
+                <span className="berk-category-media">
+                  <img src={category.image} alt="" loading="lazy" width={520} height={600} />
+                </span>
+                <span>{c[category.label]} <ArrowUpRight size={20} aria-hidden="true" /></span>
+              </a>
+            ))}
+          </div>
+          <p className="berk-collections-note">{c.from}</p>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -47,7 +47,7 @@ const groups: Record<CatalogKind, string> = {
 };
 
 function catalogPrice(locale: string, price: number) {
-  return `${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price)} USD`;
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(price * 20))} TMT`;
 }
 
 function positionSize(item: CatalogPosition) {
@@ -152,7 +152,7 @@ function DoorDetails({
                   <th scope="col">{t("Размер в названии")}</th>
                   <th scope="col">{t("Поле «Длина»")}</th>
                   <th scope="col">{t("Открывание")}</th>
-                  <th scope="col">{item.row ? "50% · USD" : t("Цена, USD")}</th>
+                  <th scope="col">{t("Цена, TMT")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,15 +194,19 @@ function DoorDetails({
 
 export function DoorCatalog({
   initialCategory = "all",
+  initialSource = "all",
+  embedded = false,
   onProduct,
 }: {
   initialCategory?: Category;
+  initialSource?: Source;
+  embedded?: boolean;
   onProduct: (product: Product) => void;
 }) {
   const { t, locale, productText } = useShopLocale();
   const { positions, products, catalogStatus } = useShop();
   const [category, setCategory] = useState<Category>(initialCategory);
-  const [source, setSource] = useState<Source>("all");
+  const [source, setSource] = useState<Source>(initialSource);
   const [sort, setSort] = useState<SortKey>("popular");
   const [availability, setAvailability] = useState<CatalogAvailability | "all">(
     "all",
@@ -218,8 +222,8 @@ export function DoorCatalog({
   const opener = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    document.title = `${t(DOOR_CATALOG_TITLE)} — ${t(STORE.name)}`;
-  }, [t]);
+    if (!embedded) document.title = `${t(DOOR_CATALOG_TITLE)} — ${t(STORE.name)}`;
+  }, [t, embedded]);
 
   const needle = query.trim().toLowerCase();
   const widths = [
@@ -287,11 +291,11 @@ export function DoorCatalog({
   return (
     <div className="shop-wrap workbook-main">
       <header className="catalog-heading">
-        <h1>{t(DOOR_CATALOG_TITLE)}</h1>
+        {embedded ? <h2>{t(DOOR_CATALOG_TITLE)}</h2> : <h1>{t(DOOR_CATALOG_TITLE)}</h1>}
       </header>
       <p className="workbook-note">
         {t(
-          "Изображения сгенерированы по отделке или типу двери. Цены взяты из колонки 50% исходного прайс-листа и указаны в USD.",
+          "Изображения иллюстративные. Исходные цены USD пересчитаны по согласованному курсу магазина: 1 USD = 20 TMT.",
         )}{" "}
         {t("Цены и наличие демотоваров приведены для примера.")}
       </p>

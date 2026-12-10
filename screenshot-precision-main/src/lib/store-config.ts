@@ -12,14 +12,12 @@ interface StoreConfig {
 }
 
 export const STORE: StoreConfig = {
-  name: "Портал",
+  name: "Berk Gapy",
   tagline: "Двери и фурнитура",
-  hours: "Ежедневно 10:00–22:00",
-  address: "ул. Примерная, 1",
-  phone: "+993 00 00-00-00",
-  email: "hello@portal-doors.example",
+  hours: "Ежедневно 07:00–20:00",
+  phone: "+993 65 59-79-32",
   verifiedCatalog: false,
-  verifiedDetails: false,
+  verifiedDetails: true,
   currency: "TMT",
 };
 

@@ -1,11 +1,11 @@
 :root {
-  --shop-paper: #fbf9f4;
-  --shop-ink: #272b20;
-  --shop-olive: #414b35;
-  --shop-olive-dark: #313c27;
+  --shop-paper: #f7f6f3;
+  --shop-ink: #191919;
+  --shop-olive: #242424;
+  --shop-olive-dark: #171717;
   --shop-muted: #665f53;
-  --shop-line: #dfd9cd;
-  --shop-brass: #745234;
+  --shop-line: #e3e0db;
+  --shop-brass: #595959;
 }
 
 .shop {

@@ -19,7 +19,7 @@ export const LANGUAGES = [
 
 type Locale = (typeof LANGUAGES)[number]["locale"];
 const STORAGE_KEY = "portal-language";
-const TITLE = "Портал — двери и фурнитура в Ашхабаде";
+const TITLE = "Berk Gapy — двери и фурнитура в Ашхабаде";
 const DESCRIPTION =
   "Межкомнатные и входные двери, ручки и комплектующие. Подберите модель, сравните варианты и рассчитайте стоимость комплекта.";
 
