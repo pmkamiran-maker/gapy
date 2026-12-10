@@ -1313,3 +1313,14 @@
   .shop-header-row { column-gap: 4px; }
   .shop-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* iPhone safe areas in edge-to-edge mode. */
+@media (max-width: 900px) {
+  .shop-top { padding-top: env(safe-area-inset-top, 0px); }
+  .shop-top .shop-wrap,
+  .shop-header-row,
+  .shop-footer .shop-wrap {
+    padding-inline-start: env(safe-area-inset-left, 0px);
+    padding-inline-end: env(safe-area-inset-right, 0px);
+  }
+}

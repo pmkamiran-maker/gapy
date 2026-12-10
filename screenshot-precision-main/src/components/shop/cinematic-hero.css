@@ -108,3 +108,11 @@
   .berk-scroll-story { height: 90svh; }
   .berk-scene-video { display: none; }
 }
+
+@media (max-width: 760px) {
+  .berk-scene-copy {
+    left: max(22px, env(safe-area-inset-left, 0px));
+    right: max(22px, env(safe-area-inset-right, 0px));
+  }
+  .berk-scroll-cue { left: max(22px, env(safe-area-inset-left, 0px)); }
+}
