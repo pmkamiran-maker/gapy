@@ -116,3 +116,75 @@
   }
   .berk-scroll-cue { left: max(22px, env(safe-area-inset-left, 0px)); }
 }
+
+
+/* Dedicated phone presentation: keep the door centred, copy legible and
+   controls usable without making Safari decode a second composited video. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .berk-scene,
+  .berk-scene-video {
+    background-position: 50% 50%;
+    object-position: 50% 50%;
+  }
+  .berk-scene-shade {
+    background:
+      linear-gradient(0deg, rgba(5, 5, 5, .89) 0%, rgba(5, 5, 5, .49) 40%, transparent 75%),
+      linear-gradient(180deg, rgba(0, 0, 0, .2) 0%, transparent 26%);
+  }
+  .berk-scene-copy {
+    bottom: clamp(108px, 12svh, 148px);
+    max-width: 480px;
+  }
+  .berk-scene-eyebrow { letter-spacing: .16em; }
+  .berk-scene-copy h1 {
+    font-size: clamp(32px, 9vw, 52px);
+    line-height: 1.06;
+    letter-spacing: -.055em;
+    margin: 12px 0 12px;
+    text-wrap: balance;
+  }
+  .berk-scene-copy p {
+    font-size: clamp(13px, 3.6vw, 15px);
+    line-height: 1.45;
+    margin-bottom: 17px;
+  }
+  .berk-scene-actions { gap: 8px; }
+  .berk-action {
+    min-height: 44px;
+    padding: 11px 13px;
+    font-size: 12px;
+  }
+  .berk-scroll-cue { letter-spacing: .08em; }
+  .berk-scene-wipe strong {
+    font-size: clamp(32px, 9vw, 58px);
+    max-width: 92vw;
+  }
+}
+
+/* Compact phones / Safari landscape: avoid hiding CTA buttons under browser UI. */
+@media (max-width: 760px) and (max-height: 680px) {
+  .berk-scene-copy { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+  .berk-scene-copy h1 {
+    font-size: clamp(29px, 8vw, 42px);
+    margin: 8px 0;
+  }
+  .berk-scene-copy p { margin-bottom: 10px; }
+  .berk-scroll-cue { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 760px) and (max-height: 540px) {
+  .berk-scene-eyebrow, .berk-scene-copy p, .berk-scroll-cue { display: none; }
+  .berk-scene-copy { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .berk-scene-copy h1 { font-size: clamp(26px, 7vw, 34px); }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 540px) {
+  .berk-scroll-story { height: 165svh; }
+  .berk-scene-copy { max-width: 420px; width: min(52vw, 420px); }
+  .berk-scene-video { object-position: 55% 50%; }
+  .berk-scene-shade {
+    background: linear-gradient(90deg, rgba(5,5,5,.9) 0%, rgba(5,5,5,.4) 47%, transparent 85%);
+  }
+  .berk-scroll-cue { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .berk-scene-copy { opacity: 1 !important; }
+}
