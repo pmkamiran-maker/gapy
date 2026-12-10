@@ -140,6 +140,8 @@ export function CinematicHero() {
         }
         if (progress >= 0.96) {
           if (!video.paused) video.pause();
+          // Allow playback to resume if the visitor scrolls back toward the door.
+          mobileStarted = false;
           return;
         }
         if (progress > 0.035 && !mobileStarted && !mobileBlocked) {
@@ -188,7 +190,15 @@ export function CinematicHero() {
       schedule();
     };
     const onVisibilityChange = () => {
-      if (document.hidden && touchPhone.matches) video.pause();
+      if (document.hidden) {
+        if (touchPhone.matches) {
+          video.pause();
+          // Resume naturally when Safari returns from a background tab.
+          mobileStarted = false;
+        }
+        return;
+      }
+      schedule();
     };
 
     video.addEventListener("loadeddata", onVideoReady);
