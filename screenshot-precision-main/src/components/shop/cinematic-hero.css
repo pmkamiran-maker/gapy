@@ -78,3 +78,33 @@
   .berk-scene-wipe { display:none; }
   .berk-action,.berk-category-media img { transition:none; }
 }
+
+/* Touch-first iOS / Android: do not scale and constantly re-composite video. */
+@media (max-width: 760px) {
+  .berk-scroll-story { height: 190svh; }
+  .berk-scene { transform: none; will-change: auto; }
+  .berk-scene-video { transition: opacity .18s ease; }
+  .berk-scene-copy {
+    bottom: max(108px, calc(94px + env(safe-area-inset-bottom)));
+  }
+  .berk-scroll-cue { bottom: calc(28px + env(safe-area-inset-bottom)); }
+  .berk-collections,
+  .berk-full-catalog { scroll-margin-top: 120px; }
+  .berk-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .berk-category-media { aspect-ratio: 4 / 5; }
+  .berk-category-card:last-child { grid-column: 1 / -1; }
+  .berk-category-card:last-child .berk-category-media { aspect-ratio: 2.2; }
+  .berk-category-card > span:last-child {
+    font-size: clamp(15px, 3.7vw, 20px);
+    padding-top: 12px;
+    align-items: flex-start;
+  }
+  .berk-collections h2 { font-size: clamp(36px, 9vw, 58px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .berk-scroll-story { height: 90svh; }
+  .berk-scene-video { display: none; }
+}

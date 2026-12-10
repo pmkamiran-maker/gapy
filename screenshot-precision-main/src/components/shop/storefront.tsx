@@ -42,7 +42,7 @@ const SERVICES = [
 function Brand() {
   const { t } = useShopLocale();
   return (
-    <a href="/" className="shop-brand" aria-label={t("Портал, на главную")}>
+    <a href="/" className="shop-brand" aria-label={`${t(STORE.name)} — ${t("На главную")}`}>
       <DoorClosed aria-hidden="true" size={30} strokeWidth={1.4} />
       <span>
         {t(STORE.name)}

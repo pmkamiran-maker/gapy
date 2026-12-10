@@ -70,46 +70,108 @@ export function CinematicHero() {
   useEffect(() => {
     const story = storyRef.current;
     const video = videoRef.current;
-    if (!story || !video) return;
+    const stage = story?.querySelector<HTMLElement>(".berk-scroll-stage");
+    if (!story || !video || !stage) return;
 
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // iOS and other touch-first phones decode sequential video much more smoothly
+    // than repeated random-access seeks while Safari is scrolling.
+    const touchPhone = window.matchMedia("(max-width: 900px) and (pointer: coarse)");
+    const store = story.closest(".shop");
+    const clamp = (value: number) => Math.max(0, Math.min(1, value));
     let frameId = 0;
     let lastSeek = 0;
     let lastTarget = -1;
-    const store = story.closest(".shop");
-    const clamp = (n: number) => Math.max(0, Math.min(1, n));
+    let mobileStarted = false;
+    let mobileBlocked = false;
+
+    const ensureVideo = () => {
+      if (reduceMotion.matches || video.getAttribute("src")) return;
+      video.preload = touchPhone.matches ? "metadata" : "auto";
+      video.src = HERO_VIDEO;
+    };
 
     const update = () => {
       frameId = 0;
-      const room = Math.max(1, story.offsetHeight - window.innerHeight);
-      const progress = clamp(-story.getBoundingClientRect().top / room);
-      const reduced = media.matches;
+      const bounds = story.getBoundingClientRect();
+      // svh-sized sticky stage stays stable as Safari's URL toolbar moves.
+      const room = Math.max(1, story.offsetHeight - stage.offsetHeight);
+      const progress = clamp(-bounds.top / room);
+      const reduced = reduceMotion.matches;
       const fade = reduced ? 1 : clamp(1 - progress / 0.27);
       const wipe = reduced ? 0 : clamp((progress - 0.80) / 0.20);
       const videoProgress = clamp(progress / 0.80);
 
       story.style.setProperty("--berk-intro-opacity", String(fade));
       story.style.setProperty("--berk-wipe-y", `${(1 - wipe) * 100}%`);
-      story.style.setProperty("--berk-collection-opacity", String(clamp((wipe - 0.15) * 1.6)));
-      story.style.setProperty("--berk-video-scale", String(1.07 - 0.07 * videoProgress));
+      story.style.setProperty(
+        "--berk-collection-opacity",
+        String(clamp((wipe - 0.15) * 1.6)),
+      );
+      // Avoid re-compositing a full-viewport video layer on touch phones.
+      if (!touchPhone.matches) {
+        story.style.setProperty("--berk-video-scale", String(1.07 - 0.07 * videoProgress));
+      }
       story.style.setProperty("--berk-video-fade", String(clamp(1 - wipe * 1.9)));
       story.style.setProperty("--berk-progress", `${Math.round(videoProgress * 100)}%`);
-      store?.classList.toggle("shop--catalog-visible", progress > 0.90 || story.getBoundingClientRect().bottom < 90);
+      store?.classList.toggle(
+        "shop--catalog-visible",
+        progress > 0.90 || bounds.bottom < 90,
+      );
 
-      if (reduced || !Number.isFinite(video.duration) || video.duration <= 0 || video.readyState < 2) return;
+      if (reduced) return;
+
+      if (touchPhone.matches) {
+        // Mobile: play the door opening forward once scrolling begins.
+        // A single optional rewind at the top replaces 10+ seeks/second.
+        if (progress <= 0.01) {
+          if (mobileStarted) {
+            video.pause();
+            mobileStarted = false;
+            if (video.readyState >= 1 && video.currentTime > 0.05) {
+              try {
+                video.currentTime = 0;
+              } catch {
+                // The static poster remains visible if seeking is restricted.
+              }
+            }
+          }
+          return;
+        }
+        if (progress >= 0.96) {
+          if (!video.paused) video.pause();
+          return;
+        }
+        if (progress > 0.035 && !mobileStarted && !mobileBlocked) {
+          mobileStarted = true;
+          const playback = video.play();
+          if (playback) {
+            void playback.catch(() => {
+              mobileBlocked = true;
+              mobileStarted = false;
+              // iOS Low Power Mode can disallow inline playback: keep poster.
+            });
+          }
+        }
+        return;
+      }
+
+      // Desktop / fine pointer: maintain reversible scroll-linked scrubbing.
+      if (!Number.isFinite(video.duration) || video.duration <= 0 || video.readyState < 2)
+        return;
       const target = videoProgress * Math.max(0, video.duration - 0.04);
       const now = performance.now();
-      // Cap seeks to avoid repeatedly decoding dozens of nearby video frames.
-      if (now - lastSeek >= 85 && Math.abs(target - lastTarget) >= 0.075 && !video.seeking) {
+      if (now - lastSeek >= 110 && Math.abs(target - lastTarget) >= 0.09 && !video.seeking) {
         try {
           video.currentTime = target;
           lastTarget = target;
           lastSeek = now;
         } catch {
-          // Keep the poster and the catalog usable on restricted browsers.
+          // Preserve the poster and a fully functional catalog.
         }
       }
     };
+
     const schedule = () => {
       if (!frameId) frameId = window.requestAnimationFrame(update);
     };
@@ -117,24 +179,42 @@ export function CinematicHero() {
       story.classList.add("berk-video-ready");
       schedule();
     };
-    video.pause();
-    if (video.readyState >= 2) onVideoReady();
+    const onModeChange = () => {
+      video.pause();
+      mobileStarted = false;
+      mobileBlocked = false;
+      lastTarget = -1;
+      ensureVideo();
+      schedule();
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden && touchPhone.matches) video.pause();
+    };
+
     video.addEventListener("loadeddata", onVideoReady);
+    video.addEventListener("playing", onVideoReady);
     video.addEventListener("seeked", schedule);
-    video.addEventListener("error", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
-    media.addEventListener("change", schedule);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    reduceMotion.addEventListener("change", onModeChange);
+    touchPhone.addEventListener("change", onModeChange);
+
+    ensureVideo();
+    if (video.readyState >= 2) onVideoReady();
     schedule();
 
     return () => {
-      if (frameId) cancelAnimationFrame(frameId);
+      if (frameId) window.cancelAnimationFrame(frameId);
+      video.pause();
       video.removeEventListener("loadeddata", onVideoReady);
+      video.removeEventListener("playing", onVideoReady);
       video.removeEventListener("seeked", schedule);
-      video.removeEventListener("error", schedule);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      media.removeEventListener("change", schedule);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      reduceMotion.removeEventListener("change", onModeChange);
+      touchPhone.removeEventListener("change", onModeChange);
       store?.classList.remove("shop--catalog-visible");
     };
   }, []);
@@ -147,8 +227,7 @@ export function CinematicHero() {
             <video
               className="berk-scene-video"
               ref={videoRef}
-              src={HERO_VIDEO}
-              preload="auto"
+              preload="none"
               muted
               playsInline
               poster={HERO_POSTER}

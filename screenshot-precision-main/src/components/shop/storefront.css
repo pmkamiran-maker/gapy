@@ -1231,3 +1231,85 @@
     text-align: center;
   }
 }
+
+
+/* BERK GAPY mobile commerce: touch targets, readable iOS inputs and safe areas. */
+.shop { -webkit-text-size-adjust: 100%; }
+.shop :is(a, button, select, input[type="checkbox"]) { touch-action: manipulation; }
+.shop :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 620px) {
+  .shop-header-row {
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 0;
+    justify-content: space-between;
+  }
+  .shop-brand { min-width: 0; }
+  .shop-brand > span { white-space: nowrap; }
+  /* Search is one tap away via the clearly visible catalog nav. */
+  .shop-header-actions > a.shop-icon { display: none; }
+  .shop-header-actions .shop-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .shop-nav {
+    display: flex;
+    order: 3;
+    flex: 0 0 100%;
+    min-height: 43px;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 24px;
+    border-top: 1px solid rgba(125,125,125,.24);
+    font-size: 14px;
+  }
+  .shop-nav a {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+  }
+  .shop-wrap { width: calc(100% - 28px); }
+  .shop-grid { gap: 9px; }
+  .shop-card { min-width: 0; }
+  .shop-card-body { min-width: 0; overflow-wrap: anywhere; }
+  .shop-card h2 { font-size: 0.95rem; line-height: 1.28; }
+  .shop-card h2 button { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .shop-price strong { font-size: 1rem; }
+  .shop :is(input:not([type="checkbox"]), textarea, select) {
+    font-size: 16px; /* Prevent unwanted Safari zoom when a field receives focus. */
+  }
+  .shop-sort { min-width: 0; flex: 1 1 calc(50% - 8px); }
+  .shop-sort select { max-width: 100%; width: 100%; min-height: 44px; }
+  .workbook-controls { gap: 8px; }
+  .workbook-controls .shop-search {
+    flex: 1 0 100%;
+    max-width: none;
+    min-height: 48px;
+  }
+  .catalog-fit-filters .shop-sort { flex: 1 1 calc(50% - 8px); }
+  .shop-pagination button { min-height: 44px; min-width: 44px; }
+  .shop-dialog {
+    width: calc(100% - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 22px 16px max(20px, env(safe-area-inset-bottom));
+  }
+  .shop-detail-dialog,.shop-panel-wide { width: calc(100% - 16px); }
+  .shop-dialog-title { overflow-wrap: anywhere; }
+  .shop-order input:not([type="checkbox"]), .shop-order select { min-height: 46px; }
+  .shop-detail-actions .shop-icon, .shop-quantity .shop-icon {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .shop-footer { padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 360px) {
+  .shop-brand > span { font-size: 1.6rem; }
+  .shop-header-row { column-gap: 4px; }
+  .shop-grid { grid-template-columns: minmax(0, 1fr); }
+}

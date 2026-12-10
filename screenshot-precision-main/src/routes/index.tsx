@@ -10,6 +10,7 @@ const description =
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "preload", href: "/media/berk-gapy-poster.webp", as: "image" }],
     meta: [
       { title },
       { name: "description", content: description },
