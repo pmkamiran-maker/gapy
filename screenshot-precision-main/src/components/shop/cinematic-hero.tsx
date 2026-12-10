@@ -4,6 +4,7 @@ import { useShopLocale } from "@/lib/shop-locale";
 import hardwarePreview from "@/assets/hardware-preview.webp";
 
 const PORTRAIT_SCREEN = "(max-width: 760px) and (orientation: portrait)";
+const HERO_FPS = 30;
 const HERO_MEDIA = {
   wide: "/media/berk-gapy-demo-wide",
   portrait: "/media/berk-gapy-demo-portrait",
@@ -77,22 +78,21 @@ export function CinematicHero() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const portrait = window.matchMedia(PORTRAIT_SCREEN);
-    // iOS and other touch-first phones decode sequential video much more smoothly
-    // than repeated random-access seeks while Safari is scrolling.
     const touchPhone = window.matchMedia("(max-width: 900px) and (pointer: coarse)");
     const store = story.closest(".shop");
     const clamp = (value: number) => Math.max(0, Math.min(1, value));
     let frameId = 0;
-    let lastTarget = -1;
-    let mobileStarted = false;
-    let mobileBlocked = false;
+    let lastFrame = -1;
 
     const ensureVideo = () => {
-      const media = portrait.matches ? HERO_MEDIA.portrait : HERO_MEDIA.wide;
-      const src = reduceMotion.matches ? null : media + ".mp4";
+      const clip = portrait.matches
+        ? HERO_MEDIA.portrait + "-scrub.mp4"
+        : HERO_MEDIA.wide + ".mp4";
+      const src = reduceMotion.matches ? null : clip;
       if (video.getAttribute("src") === src) return;
       story.classList.remove("berk-video-ready");
-      video.preload = touchPhone.matches ? "metadata" : "auto";
+      lastFrame = -1;
+      video.preload = src ? "auto" : "none";
       if (src) video.src = src;
       else video.removeAttribute("src");
       video.load();
@@ -126,57 +126,19 @@ export function CinematicHero() {
         progress > 0.90 || bounds.bottom < 90,
       );
 
-      if (reduced) return;
+      if (reduced || video.seeking || video.readyState < HTMLMediaElement.HAVE_METADATA) return;
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
 
-      if (touchPhone.matches) {
-        // Mobile: play the door opening forward once scrolling begins.
-        // A single optional rewind at the top replaces 10+ seeks/second.
-        if (progress <= 0.01) {
-          if (mobileStarted || video.currentTime > 0.05) {
-            video.pause();
-            mobileStarted = false;
-            if (video.readyState >= 1 && video.currentTime > 0.05) {
-              try {
-                video.currentTime = 0;
-              } catch {
-                // The static poster remains visible if seeking is restricted.
-              }
-            }
-          }
-          return;
-        }
-        if (progress >= 0.96) {
-          if (!video.paused) video.pause();
-          // Allow playback to resume if the visitor scrolls back toward the door.
-          mobileStarted = false;
-          return;
-        }
-        if (progress > 0.035 && !mobileStarted && !mobileBlocked) {
-          mobileStarted = true;
-          const playback = video.play();
-          if (playback) {
-            void playback.catch((error: DOMException) => {
-              if (error.name === "AbortError") return;
-              mobileBlocked = true;
-              mobileStarted = false;
-              // iOS Low Power Mode can disallow inline playback: keep poster.
-            });
-          }
-        }
-        return;
-      }
-
-      // Desktop / fine pointer: maintain reversible scroll-linked scrubbing.
-      if (!Number.isFinite(video.duration) || video.duration <= 0 || video.readyState < 2)
-        return;
-      const target = videoProgress * Math.max(0, video.duration - 0.04);
-      if (Math.abs(target - lastTarget) >= 1 / 30 && !video.seeking) {
-        try {
-          video.currentTime = target;
-          lastTarget = target;
-        } catch {
-          // Preserve the poster and a fully functional catalog.
-        }
+      // One seek at a time. After decoding, seeked picks up the latest scroll position.
+      const finalFrame = Math.max(0, Math.round(video.duration * HERO_FPS) - 1);
+      const frame = Math.round(videoProgress * finalFrame);
+      if (frame === lastFrame) return;
+      try {
+        // Seek inside the frame so rounding at a boundary cannot show its neighbour.
+        video.currentTime = frame === 0 ? 0 : (frame + 0.5) / HERO_FPS;
+        lastFrame = frame;
+      } catch {
+        // A new source may still be loading. Its readiness events will retry.
       }
     };
 
@@ -189,27 +151,15 @@ export function CinematicHero() {
     };
     const onVideoError = () => story.classList.remove("berk-video-ready");
     const onModeChange = () => {
-      video.pause();
-      mobileStarted = false;
-      mobileBlocked = false;
-      lastTarget = -1;
       ensureVideo();
       schedule();
     };
     const onVisibilityChange = () => {
-      if (document.hidden) {
-        if (touchPhone.matches) {
-          video.pause();
-          // Resume naturally when Safari returns from a background tab.
-          mobileStarted = false;
-        }
-        return;
-      }
-      schedule();
+      if (!document.hidden) schedule();
     };
 
+    video.addEventListener("loadedmetadata", schedule);
     video.addEventListener("loadeddata", onVideoReady);
-    video.addEventListener("playing", onVideoReady);
     video.addEventListener("error", onVideoError);
     video.addEventListener("seeked", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
@@ -227,7 +177,7 @@ export function CinematicHero() {
       if (frameId) window.cancelAnimationFrame(frameId);
       video.pause();
       video.removeEventListener("loadeddata", onVideoReady);
-      video.removeEventListener("playing", onVideoReady);
+      video.removeEventListener("loadedmetadata", schedule);
       video.removeEventListener("error", onVideoError);
       video.removeEventListener("seeked", schedule);
       window.removeEventListener("scroll", schedule);
