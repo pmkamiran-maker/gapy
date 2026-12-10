@@ -3,9 +3,11 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useShopLocale } from "@/lib/shop-locale";
 import hardwarePreview from "@/assets/hardware-preview.webp";
 
-/** User-supplied cinematic door video, optimised for random-access scroll scrubbing. */
-const HERO_VIDEO = "/media/berk-gapy-scroll.mp4";
-const HERO_POSTER = "/media/berk-gapy-poster.webp";
+const PORTRAIT_SCREEN = "(max-width: 760px) and (orientation: portrait)";
+const HERO_MEDIA = {
+  wide: "/media/berk-gapy-demo-wide",
+  portrait: "/media/berk-gapy-demo-portrait",
+};
 
 const copy = {
   ru: {
@@ -74,21 +76,26 @@ export function CinematicHero() {
     if (!story || !video || !stage) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const portrait = window.matchMedia(PORTRAIT_SCREEN);
     // iOS and other touch-first phones decode sequential video much more smoothly
     // than repeated random-access seeks while Safari is scrolling.
     const touchPhone = window.matchMedia("(max-width: 900px) and (pointer: coarse)");
     const store = story.closest(".shop");
     const clamp = (value: number) => Math.max(0, Math.min(1, value));
     let frameId = 0;
-    let lastSeek = 0;
     let lastTarget = -1;
     let mobileStarted = false;
     let mobileBlocked = false;
 
     const ensureVideo = () => {
-      if (reduceMotion.matches || video.getAttribute("src")) return;
+      const media = portrait.matches ? HERO_MEDIA.portrait : HERO_MEDIA.wide;
+      const src = reduceMotion.matches ? null : media + ".mp4";
+      if (video.getAttribute("src") === src) return;
+      story.classList.remove("berk-video-ready");
       video.preload = touchPhone.matches ? "metadata" : "auto";
-      video.src = HERO_VIDEO;
+      if (src) video.src = src;
+      else video.removeAttribute("src");
+      video.load();
     };
 
     const update = () => {
@@ -125,7 +132,7 @@ export function CinematicHero() {
         // Mobile: play the door opening forward once scrolling begins.
         // A single optional rewind at the top replaces 10+ seeks/second.
         if (progress <= 0.01) {
-          if (mobileStarted) {
+          if (mobileStarted || video.currentTime > 0.05) {
             video.pause();
             mobileStarted = false;
             if (video.readyState >= 1 && video.currentTime > 0.05) {
@@ -148,7 +155,8 @@ export function CinematicHero() {
           mobileStarted = true;
           const playback = video.play();
           if (playback) {
-            void playback.catch(() => {
+            void playback.catch((error: DOMException) => {
+              if (error.name === "AbortError") return;
               mobileBlocked = true;
               mobileStarted = false;
               // iOS Low Power Mode can disallow inline playback: keep poster.
@@ -162,12 +170,10 @@ export function CinematicHero() {
       if (!Number.isFinite(video.duration) || video.duration <= 0 || video.readyState < 2)
         return;
       const target = videoProgress * Math.max(0, video.duration - 0.04);
-      const now = performance.now();
-      if (now - lastSeek >= 110 && Math.abs(target - lastTarget) >= 0.09 && !video.seeking) {
+      if (Math.abs(target - lastTarget) >= 1 / 30 && !video.seeking) {
         try {
           video.currentTime = target;
           lastTarget = target;
-          lastSeek = now;
         } catch {
           // Preserve the poster and a fully functional catalog.
         }
@@ -181,6 +187,7 @@ export function CinematicHero() {
       story.classList.add("berk-video-ready");
       schedule();
     };
+    const onVideoError = () => story.classList.remove("berk-video-ready");
     const onModeChange = () => {
       video.pause();
       mobileStarted = false;
@@ -203,12 +210,14 @@ export function CinematicHero() {
 
     video.addEventListener("loadeddata", onVideoReady);
     video.addEventListener("playing", onVideoReady);
+    video.addEventListener("error", onVideoError);
     video.addEventListener("seeked", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
     reduceMotion.addEventListener("change", onModeChange);
     touchPhone.addEventListener("change", onModeChange);
+    portrait.addEventListener("change", onModeChange);
 
     ensureVideo();
     if (video.readyState >= 2) onVideoReady();
@@ -219,12 +228,14 @@ export function CinematicHero() {
       video.pause();
       video.removeEventListener("loadeddata", onVideoReady);
       video.removeEventListener("playing", onVideoReady);
+      video.removeEventListener("error", onVideoError);
       video.removeEventListener("seeked", schedule);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reduceMotion.removeEventListener("change", onModeChange);
       touchPhone.removeEventListener("change", onModeChange);
+      portrait.removeEventListener("change", onModeChange);
       store?.classList.remove("shop--catalog-visible");
     };
   }, []);
@@ -233,14 +244,17 @@ export function CinematicHero() {
     <>
       <section className="berk-scroll-story" ref={storyRef} aria-label="Berk Gapy">
         <div className="berk-scroll-stage">
-          <div className="berk-scene" style={{ backgroundImage: `url(${HERO_POSTER})` }}>
+          <div className="berk-scene">
+            <picture>
+              <source media={PORTRAIT_SCREEN} srcSet={HERO_MEDIA.portrait + ".webp"} />
+              <img className="berk-scene-poster" src={HERO_MEDIA.wide + ".webp"} alt="" fetchPriority="high" />
+            </picture>
             <video
               className="berk-scene-video"
               ref={videoRef}
               preload="none"
               muted
               playsInline
-              poster={HERO_POSTER}
               aria-hidden="true"
             />
           </div>
