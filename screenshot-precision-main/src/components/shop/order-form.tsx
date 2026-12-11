@@ -3,12 +3,20 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ORDER_REQUEST_PATH, orderFields } from "@/lib/order-request";
 import { deliveryCost } from "@/lib/pricing";
 import { useShopLocale } from "@/lib/shop-locale";
-import { useShop } from "@/lib/shop-store";
+import { useShop, type CartLine } from "@/lib/shop-store";
 
 type Status = "idle" | "sending" | "invalid" | "unavailable" | "failed";
 
-export function OrderForm({ onBack }: { onBack: () => void }) {
-  const { cart, cartTotal, productById } = useShop();
+export function OrderForm({
+  cart,
+  cartTotal,
+  onBack,
+}: {
+  cart: CartLine[];
+  cartTotal: number;
+  onBack: () => void;
+}) {
+  const { productById } = useShop();
   const { locale, price, t } = useShopLocale();
   const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">(
     "delivery",

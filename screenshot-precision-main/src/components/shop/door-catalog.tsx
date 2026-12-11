@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import {
   availabilityLabel,
+  positionPriceTmt,
+  positionSize,
   CATALOG_AVAILABILITY,
   type CatalogAvailability,
   type CatalogKind,
@@ -47,14 +49,7 @@ const groups: Record<CatalogKind, string> = {
 };
 
 function catalogPrice(locale: string, price: number) {
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(price * 20))} TMT`;
-}
-
-function positionSize(item: CatalogPosition) {
-  return (
-    item.namedSize?.replaceAll("×", " × ") ??
-    (item.width && item.height ? `${item.width} × ${item.height}` : "")
-  );
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(positionPriceTmt(price))} TMT`;
 }
 
 function PositionAvailability({ item }: { item: CatalogPosition }) {
@@ -92,6 +87,7 @@ function DoorDetails({
   restoreFocus: (event: Event) => void;
 }) {
   const { t, locale } = useShopLocale();
+  const { addToCart } = useShop();
   const [requesting, setRequesting] = useState(requestOpen);
   const size = positionSize(item);
   const price = catalogPrice(locale, item.price);
@@ -125,6 +121,11 @@ function DoorDetails({
             )}
           </div>
         </div>
+        {!requesting && item.availability !== "out" && (
+          <button className="shop-button" type="button" onClick={() => { addToCart(item.id); close(); }}>
+            {t("В корзину")}
+          </button>
+        )}
         {requesting ? (
           <PositionRequestForm positionId={item.id} />
         ) : (
@@ -204,7 +205,7 @@ export function DoorCatalog({
   onProduct: (product: Product) => void;
 }) {
   const { t, locale, productText } = useShopLocale();
-  const { positions, products, catalogStatus } = useShop();
+  const { positions, products, catalogStatus, addToCart } = useShop();
   const [category, setCategory] = useState<Category>(initialCategory);
   const [source, setSource] = useState<Source>(initialSource);
   const [sort, setSort] = useState<SortKey>("popular");
@@ -219,6 +220,7 @@ export function DoorCatalog({
     item: CatalogPosition;
     requestOpen: boolean;
   } | null>(null);
+  const catalogStart = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -289,7 +291,7 @@ export function DoorCatalog({
   const { items, pages, current } = paginate(entries, page);
 
   return (
-    <div className="shop-wrap workbook-main">
+    <div className="shop-wrap workbook-main" ref={catalogStart}>
       <header className="catalog-heading">
         {embedded ? <h2>{t(DOOR_CATALOG_TITLE)}</h2> : <h1>{t(DOOR_CATALOG_TITLE)}</h1>}
       </header>
@@ -522,9 +524,14 @@ export function DoorCatalog({
                     </strong>
                     <PositionAvailability item={item} />
                     <div className="catalog-position-actions">
+                      {item.availability !== "out" && (
+                        <button type="button" className="shop-button" onClick={() => addToCart(item.id)}>
+                          {t("В корзину")}
+                        </button>
+                      )}
                       <button
                         type="button"
-                        className="shop-button"
+                        className="shop-text-link"
                         onClick={(event) => {
                           opener.current = event.currentTarget;
                           setSelected({ item, requestOpen: true });
@@ -567,7 +574,7 @@ export function DoorCatalog({
                 aria-current={current === number ? "page" : undefined}
                 onClick={() => {
                   setPage(number);
-                  window.scrollTo({ top: 0 });
+                  catalogStart.current?.scrollIntoView({ block: "start" });
                 }}
               >
                 {number}

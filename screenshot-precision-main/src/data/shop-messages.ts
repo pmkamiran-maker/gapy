@@ -1,6 +1,11 @@
 export const shopMessages: Readonly<
   Record<string, readonly [tk: string, en: string]>
 > = {
+  "Уточнит менеджер": ["Müdiriň özi anyklar", "To be confirmed by the store"],
+  "Приём онлайн-заявок временно недоступен. Позвоните в магазин.": [
+    "Onlaýn sargytlar wagtlaýyn kabul edilmeýär. Dükana jaň ediň.",
+    "Online requests are temporarily unavailable. Please call the store.",
+  ],
   Уведомления: ["Bildirişler", "Notifications"],
   Язык: ["Til", "Language"],
   Портал: ["Portal", "Portal"],

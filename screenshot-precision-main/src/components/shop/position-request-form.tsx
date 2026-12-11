@@ -1,28 +1,70 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { DOOR_REQUEST_PATH, doorRequestSchema } from "@/lib/door-request";
+import {
+  DOOR_REQUEST_PATH,
+  doorRequestSchema,
+  type PositionLine,
+} from "@/lib/door-request";
 import { useShopLocale } from "@/lib/shop-locale";
 
-export function PositionRequestForm({ positionId }: { positionId: string }) {
-  const { locale, t } = useShopLocale();
+import { positionSize, positionPriceTmt } from "@/lib/live-catalog";
+import { useShop } from "@/lib/shop-store";
+import { STORE } from "@/lib/store-config";
+
+type Selection =
+  | { positionId: string; items?: never }
+  | { items: PositionLine[]; positionId?: never };
+export function PositionRequestForm({
+  positionId,
+  items,
+  onSent,
+  onBack,
+}: Selection & {
+  onSent?: (id: string) => void;
+  onBack?: () => void;
+}) {
+  const { locale, t, price } = useShopLocale();
+  const { positionById } = useShop();
   const [status, setStatus] = useState<
     "idle" | "sending" | "invalid" | "missing" | "error" | "sent"
   >("idle");
+  const [available, setAvailable] = useState<boolean>();
+  useEffect(() => {
+    const controller = new AbortController();
+    async function check() {
+      try {
+        const res = await fetch(DOOR_REQUEST_PATH, {
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(8000),
+          ]),
+          cache: "no-store",
+        });
+        const ready = res.ok && (await res.json()).available === true;
+        if (!controller.signal.aborted) setAvailable(ready);
+      } catch {
+        if (!controller.signal.aborted) setAvailable(false);
+      }
+    }
+    void check();
+    return () => controller.abort();
+  }, []);
   const submitting = useRef(false);
-  const draft = useRef<{ id: string; phone: string }>(null);
+  const draft = useRef<{ id: string; signature: string }>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current) return;
+    if (submitting.current || !available) return;
     const phone = String(
       new FormData(event.currentTarget).get("phone") ?? "",
     ).trim();
-    if (draft.current?.phone !== phone)
-      draft.current = { id: crypto.randomUUID(), phone };
+    const payload = { phone, locale, ...(items ? { items } : { positionId }) };
+    const signature = JSON.stringify(payload);
+    if (draft.current?.signature !== signature)
+      draft.current = { id: crypto.randomUUID(), signature };
     const validated = doorRequestSchema.safeParse({
-      ...draft.current,
-      positionId,
-      locale,
+      ...payload,
+      id: draft.current.id,
     });
     if (!validated.success) {
       setStatus("invalid");
@@ -39,9 +81,13 @@ export function PositionRequestForm({ positionId }: { positionId: string }) {
         signal: AbortSignal.timeout(12000),
       });
       if (response.status === 404) setStatus("missing");
-      else if (response.ok && (await response.json())?.id === validated.data.id)
+      else if (
+        response.ok &&
+        (await response.json())?.id === validated.data.id
+      ) {
         setStatus("sent");
-      else setStatus("error");
+        onSent?.(validated.data.id);
+      } else setStatus("error");
     } catch {
       setStatus("error");
     } finally {
@@ -53,6 +99,7 @@ export function PositionRequestForm({ positionId }: { positionId: string }) {
     return (
       <div className="position-request-success" role="status">
         <strong>{t("Заявка отправлена")}</strong>
+        <p>{t("Номер заявки: {id}", { id: draft.current?.id ?? "" })}</p>
         <p>
           {t(
             "Магазин свяжется с вами по указанному телефону, чтобы подтвердить заказ.",
@@ -68,28 +115,79 @@ export function PositionRequestForm({ positionId }: { positionId: string }) {
       onSubmit={submit}
       aria-label={t("Заявка на заказ")}
     >
-      <fieldset
-        disabled={status === "sending"}
-        className="position-request-fields"
-      >
-        <label>
-          {t("Телефон")}
-          <input
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            placeholder="+993…"
-            required
-            maxLength={30}
-          />
-        </label>
-        <button className="shop-button" type="submit">
-          {t(status === "sending" ? "Отправляем…" : "Отправить заявку")}
+      {items && (
+        <div className="shop-request-summary">
+          <strong>{t("Заявка на заказ")}</strong>
+          <ul>
+            {items.map(({ positionId, qty }) => {
+              const position = positionById(positionId);
+              if (!position) return null;
+              return (
+                <li key={positionId}>
+                  {[
+                    t(position.name),
+                    t(position.detail),
+                    positionSize(position),
+                    position.opening && t(position.opening),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  {" — "}
+                  {qty} {t("шт.")} ·{" "}
+                  {price(qty * positionPriceTmt(position.price))}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+      {available === false && (
+        <div role="status">
+          {t("Приём онлайн-заявок временно недоступен. Позвоните в магазин.")}{" "}
+          <a
+            className="shop-text-link"
+            href={`tel:${STORE.phone?.replace(/[^+\d]/g, "")}`}
+          >
+            {STORE.phone}
+          </a>
+        </div>
+      )}
+      {available !== false && (
+        <fieldset
+          disabled={status === "sending" || !available}
+          className="position-request-fields"
+        >
+          <label>
+            {t("Телефон")}
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+993…"
+              required
+              maxLength={30}
+            />
+          </label>
+          <button className="shop-button" type="submit">
+            {t(status === "sending" ? "Отправляем…" : "Отправить заявку")}
+          </button>
+        </fieldset>
+      )}
+      {available !== false && (
+        <p className="shop-order-note">
+          {t("Контактные данные будут переданы магазину для обработки заявки.")}
+        </p>
+      )}
+      {onBack && (
+        <button
+          type="button"
+          className="shop-text-link"
+          disabled={status === "sending"}
+          onClick={onBack}
+        >
+          {t("К корзине")}
         </button>
-      </fieldset>
-      <p className="shop-order-note">
-        {t("Контактные данные будут переданы магазину для обработки заявки.")}
-      </p>
+      )}
       {status === "invalid" && (
         <p role="alert">{t("Проверьте номер телефона.")}</p>
       )}

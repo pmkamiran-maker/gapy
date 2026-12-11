@@ -1324,3 +1324,14 @@
     padding-inline-end: env(safe-area-inset-right, 0px);
   }
 }
+
+
+.shop-request-summary ul {
+  list-style: none;
+  margin: .6rem 0 0;
+  padding: 0;
+}
+.shop-request-summary li {
+  padding: .55rem 0;
+  border-bottom: 1px solid #dedbd5;
+}

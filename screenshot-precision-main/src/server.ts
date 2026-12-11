@@ -68,22 +68,24 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown) {
     try {
-      const runtime =
-        (
-          request as Request & {
-            runtime?: { cloudflare?: { env?: unknown } };
-          }
-        ).runtime?.cloudflare?.env ??
-        env ??
-        (typeof process !== "undefined" ? process.env : {});
-      const path = new URL(request.url).pathname;
-      const settings = runtime as {
+      type Settings = {
         SUPABASE_URL?: string;
         SUPABASE_PUBLISHABLE_KEY?: string;
+        GAPY_REQUEST_INGRESS_KEY?: string;
+      } & Parameters<typeof handleOrderRequest>[1];
+      const bindings = (
+        request as Request & { runtime?: { cloudflare?: { env?: Settings } } }
+      ).runtime?.cloudflare?.env;
+      // Nitro can supply a request context as the second argument on Vercel.
+      const runtime: Settings = {
+        ...(typeof process === "undefined" ? {} : process.env),
+        ...(env as Settings | undefined),
+        ...bindings,
       };
+      const path = new URL(request.url).pathname;
       const supabase = publicSupabaseConfig(
-        settings.SUPABASE_URL,
-        settings.SUPABASE_PUBLISHABLE_KEY,
+        runtime.SUPABASE_URL,
+        runtime.SUPABASE_PUBLISHABLE_KEY,
       );
       if (path === SUPABASE_CONFIG_PATH || path === CATALOG_PATH) {
         const headers = { "Cache-Control": "no-store" };
@@ -110,14 +112,13 @@ export default {
       const doorResponse = await handleDoorRequest(
         request,
         supabase,
-        (runtime as { GAPY_REQUEST_INGRESS_KEY?: string })
-          .GAPY_REQUEST_INGRESS_KEY,
+        runtime.GAPY_REQUEST_INGRESS_KEY,
       );
       if (doorResponse) return doorResponse;
 
       const orderResponse = await handleOrderRequest(
         request,
-        runtime as Parameters<typeof handleOrderRequest>[1],
+        runtime,
         fetch,
         supabase,
       );

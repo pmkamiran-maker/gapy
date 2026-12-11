@@ -23,7 +23,7 @@ describe("Workbook door catalog", () => {
     ]);
   });
 
-  it("filters the catalog and shows only the 50% USD price for each variant", () => {
+  it("filters the catalog and shows the converted TMT price for each variant", () => {
     render(
       <ShopProvider>
         <DoorCatalog onProduct={() => {}} />
@@ -66,7 +66,7 @@ describe("Workbook door catalog", () => {
       table.queryByRole("columnheader", { name: "45% · USD" }),
     ).not.toBeInTheDocument();
     expect(
-      table.getByRole("columnheader", { name: "50% · USD" }),
+      table.getByRole("columnheader", { name: "Цена, TMT" }),
     ).toBeInTheDocument();
     const mismatched = within(
       table.getByRole("rowheader", { name: "175" }).closest("tr")!,
@@ -74,6 +74,6 @@ describe("Workbook door catalog", () => {
     expect(mismatched.getByText("860 × 2050")).toBeInTheDocument();
     expect(mismatched.getByText("Ширина расходится")).toBeInTheDocument();
     expect(mismatched.queryByText("239,42")).not.toBeInTheDocument();
-    expect(mismatched.getByText("247,68 USD")).toBeInTheDocument();
+    expect(mismatched.getByText(/4\s?954 TMT/)).toBeInTheDocument();
   });
 });

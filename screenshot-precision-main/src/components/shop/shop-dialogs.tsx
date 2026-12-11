@@ -10,7 +10,9 @@ import {
 } from "@/components/ui/dialog";
 import { MATERIALS, brandName, labelOf, type Product } from "@/data/catalog";
 import { buyAction, deliveryCost, stockLabel } from "@/lib/pricing";
-import { useShop } from "@/lib/shop-store";
+import { positionSize } from "@/lib/live-catalog";
+import { PositionRequestForm } from "./position-request-form";
+import { useShop, type CartLine } from "@/lib/shop-store";
 import { STORE } from "@/lib/store-config";
 import { OrderForm } from "./order-form";
 
@@ -150,72 +152,152 @@ export function ProductDetails({
 }
 
 function CartContents() {
-  const { cart, cartTotal, removeLine, setQty, productById, lineTotal } =
-    useShop();
-  const [ordering, setOrdering] = useState(false);
-  const { t, price, productText, locale } = useShopLocale();
-  if (cart.length === 0)
+  const { cart, positionById, removeLine, lineTotal } = useShop();
+  const { t } = useShopLocale();
+  const [checkout, setCheckout] = useState<"catalog" | "demo" | null>(null);
+  const [receipt, setReceipt] = useState("");
+  const catalog = cart.filter((line) => positionById(line.id));
+  const demo = cart.filter((line) => !positionById(line.id));
+  if (receipt)
+    return (
+      <div className="shop-order" role="status">
+        <strong>{t("Заявка отправлена")}</strong>
+        <p>{t("Номер заявки: {id}", { id: receipt })}</p>
+        <p>
+          {t(
+            "Магазин свяжется с вами по указанному телефону, чтобы подтвердить заказ.",
+          )}
+        </p>
+        <button
+          type="button"
+          className="shop-button"
+          onClick={() => setReceipt("")}
+        >
+          {t("К корзине")}
+        </button>
+      </div>
+    );
+  if (!cart.length)
     return <p className="shop-panel-empty">{t("Корзина пока пуста.")}</p>;
+  const cartTotal = demo.reduce((sum, line) => sum + lineTotal(line), 0);
+  if (checkout === "demo" && demo.length)
+    return (
+      <OrderForm
+        cart={demo}
+        cartTotal={cartTotal}
+        onBack={() => setCheckout(null)}
+      />
+    );
+  if (checkout === "catalog" && catalog.length)
+    return (
+      <PositionRequestForm
+        items={catalog.map((line) => ({ positionId: line.id, qty: line.qty }))}
+        onBack={() => setCheckout(null)}
+        onSent={(id) => {
+          catalog.forEach((line) => removeLine(line.key));
+          setCheckout(null);
+          setReceipt(id);
+        }}
+      />
+    );
+  return (
+    <>
+      {catalog.length > 0 && (
+        <CartSection
+          cart={catalog}
+          real
+          onOrder={() => setCheckout("catalog")}
+        />
+      )}
+      {demo.length > 0 && (
+        <CartSection
+          cart={demo}
+          real={false}
+          onOrder={() => setCheckout("demo")}
+        />
+      )}
+    </>
+  );
+}
 
-  if (ordering) return <OrderForm onBack={() => setOrdering(false)} />;
-
-  const delivery = deliveryCost(cartTotal);
-
+function CartSection({
+  cart,
+  real,
+  onOrder,
+}: {
+  cart: CartLine[];
+  real: boolean;
+  onOrder: () => void;
+}) {
+  const { removeLine, setQty, productById, positionById, lineTotal } =
+    useShop();
+  const { t, price, productText, locale } = useShopLocale();
+  const cartTotal = cart.reduce((sum, line) => sum + lineTotal(line), 0);
+  const delivery = real ? 0 : deliveryCost(cartTotal);
+  const deliveryLabel = real
+    ? t("Уточнит менеджер")
+    : delivery
+      ? price(delivery)
+      : t("Бесплатно");
+  const rows = cart.flatMap((line) => {
+    const position = positionById(line.id);
+    const product = productById(line.id);
+    if (!position && !product) return [];
+    const variant = position
+      ? [
+          position.detail && t(position.detail),
+          positionSize(position) && `${positionSize(position)} ${t("мм")}`,
+          position.opening && t(position.opening),
+        ]
+      : [line.color && t(line.color), line.size?.replace("x", " × ")];
+    return [
+      {
+        line,
+        name: position ? t(position.name) : productText(product!).name,
+        variant: variant.filter(Boolean).join(" · "),
+        image: (position ?? product!).image,
+      },
+    ];
+  });
   function downloadEstimate() {
-    const lines = cart.flatMap((line) => {
-      const item = productById(line.id);
-      if (!item) return [];
-      const variant = [
-        line.color && t(line.color),
-        line.size?.replace("x", " × "),
-      ]
-        .filter(Boolean)
-        .join(", ");
-      return [
-        `${productText(item).name}${variant ? ` (${variant})` : ""} — ${line.qty} ${t("шт.")} — ${price(lineTotal(line))}`,
-      ];
-    });
+    const lines = rows.map(
+      ({ line, name, variant }) =>
+        `${name}${variant ? ` (${variant})` : ""} — ${line.qty} ${t("шт.")} — ${price(lineTotal(line))}`,
+    );
     const quote = [
       `${t(STORE.name)} — ${t("расчёт корзины")}`,
       "",
       ...lines,
       "",
-      `${t("Товары")}: ${price(cartTotal)}`,
-      `${t("Доставка")}: ${price(delivery)}`,
-      `${t("Итого")}: ${price(cartTotal + delivery)}`,
+      ...(!real ? [`${t("Товары")}: ${price(cartTotal)}`] : []),
+      `${t("Доставка")}: ${deliveryLabel}`,
+      `${t(real ? "Товары" : "Итого")}: ${price(cartTotal + delivery)}`,
     ].join("\n");
     const url = URL.createObjectURL(
       new Blob([quote], { type: "text/plain;charset=utf-8" }),
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `portal-estimate-${locale}.txt`;
+    link.download = `berk-gapy-${locale}.txt`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return (
     <>
+      <h3>{t(real ? "Основной каталог" : "Демотовары")}</h3>
       <ul className="shop-panel-list">
-        {cart.map((line) => {
-          const item = productById(line.id);
-          if (!item) return null;
-          const variant = [
-            line.color && t(line.color),
-            line.size?.replace("x", " × "),
-          ]
-            .filter(Boolean)
-            .join(" · ");
+        {rows.map(({ line, name, image, variant }) => {
           return (
             <li key={line.key} className="shop-panel-item">
-              <img src={item.image} alt="" />
+              <img src={image} alt="" />
               <div>
-                <strong>{productText(item).name}</strong>
+                <strong>{name}</strong>
                 <p>{variant}</p>
                 <div
                   className="shop-quantity"
                   aria-label={t("Количество: {name}", {
-                    name: productText(item).name,
+                    name,
                   })}
                   role="group"
                 >
@@ -246,7 +328,7 @@ function CartContents() {
                   type="button"
                   className="shop-icon"
                   aria-label={t("Удалить: {name}", {
-                    name: productText(item).name,
+                    name,
                   })}
                   onClick={() => removeLine(line.key)}
                 >
@@ -264,19 +346,17 @@ function CartContents() {
         </div>
         <div>
           <dt>{t("Доставка")}</dt>
-          <dd>{delivery ? price(delivery) : t("Бесплатно")}</dd>
+          <dd>{deliveryLabel}</dd>
         </div>
-        <div>
-          <dt>{t("Итого")}</dt>
-          <dd>{price(cartTotal + delivery)}</dd>
-        </div>
+        {!real && (
+          <div>
+            <dt>{t("Итого")}</dt>
+            <dd>{price(cartTotal + delivery)}</dd>
+          </div>
+        )}
       </dl>
       <div className="shop-order-actions">
-        <button
-          type="button"
-          className="shop-button"
-          onClick={() => setOrdering(true)}
-        >
+        <button type="button" className="shop-button" onClick={onOrder}>
           {t("Оформить заявку")}
         </button>
         <button

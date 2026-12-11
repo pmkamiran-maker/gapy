@@ -1,3 +1,4 @@
+import { webcrypto } from "node:crypto";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -107,8 +108,62 @@ describe("Requests for catalog positions", () => {
     expect(network).toHaveBeenCalledTimes(1);
   });
 
+  it("saves a cart atomically with canonical TMT prices and stable unique row IDs", async () => {
+    vi.stubGlobal("crypto", webcrypto);
+    const writes: RequestInit[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url, init) => {
+        if (String(url).includes("gapy_catalog_changes"))
+          return Response.json([]);
+        writes.push(init);
+        return new Response(null, { status: 201 });
+      }),
+    );
+    const { positionId: _, ...contact } = submission;
+    const items = [
+      { positionId: "excel-11", qty: 2 },
+      { positionId: "excel-13", qty: 1 },
+    ];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(
+        (await handleDoorRequest(post({ ...contact, items }), config, "test"))
+          ?.status,
+      ).toBe(201);
+    }
+    const rows = JSON.parse(String(writes[0]?.body));
+    expect(rows).toHaveLength(2);
+    expect(rows[0].id).not.toEqual(rows[1].id);
+    expect(rows[0].item).toMatchObject({
+      qty: 2,
+      namedSize: "2040×860×100",
+      unitPriceTmt: 1546,
+      requestId: contact.id,
+    });
+    expect(rows[1].item).toMatchObject({
+      qty: 1,
+      namedSize: "2040×860×120",
+      requestId: contact.id,
+    });
+    expect(writes[1]?.body).toBe(writes[0]?.body);
+    expect(
+      (
+        await handleDoorRequest(
+          post({
+            ...contact,
+            items: [...items, { positionId: "excel-999999", qty: 1 }],
+          }),
+          config,
+          "test",
+        )
+      )?.status,
+    ).toBe(404);
+    expect(writes).toHaveLength(2);
+  });
+
   it("opens a request form for the chosen card and confirms only after receiving a receipt", async () => {
     const network = vi.fn(async (_url: string, init: RequestInit) => {
+      if (!init.body) return Response.json({ available: true });
       const data = JSON.parse(String(init.body));
       return Response.json({ id: data.id }, { status: 201 });
     });
@@ -128,6 +183,9 @@ describe("Requests for catalog positions", () => {
       }),
     );
     const dialog = within(screen.getByRole("dialog", { name: "Y10" }));
+    await vi.waitFor(() =>
+      expect(dialog.getByLabelText("Телефон")).toBeEnabled(),
+    );
     fireEvent.change(dialog.getByLabelText("Телефон"), {
       target: { value: submission.phone },
     });
@@ -139,7 +197,9 @@ describe("Requests for catalog positions", () => {
       DOOR_REQUEST_PATH,
       expect.objectContaining({ method: "POST" }),
     );
-    expect(JSON.parse(String(network.mock.calls[0]?.[1].body))).toMatchObject({
+    expect(
+      JSON.parse(String(network.mock.calls.at(-1)?.[1].body)),
+    ).toMatchObject({
       positionId: "excel-175",
       phone: submission.phone,
     });

@@ -15,6 +15,7 @@ import {
   applyCatalogChanges,
   CATALOG_PATH,
   catalogChangesSchema,
+  positionPriceTmt,
   type CatalogChange,
   type CatalogPosition,
 } from "@/lib/live-catalog";
@@ -44,6 +45,7 @@ interface ShopContextValue extends ShopState {
   catalogStatus: "loading" | "ready" | "error";
   products: Product[];
   positions: CatalogPosition[];
+  positionById: (id: string) => CatalogPosition | undefined;
   productById: (id: string) => Product | undefined;
   productsByIds: (ids: string[]) => Product[];
   lineTotal: (line: CartLine) => number;
@@ -127,6 +129,20 @@ export function ShopProvider({
       ),
     [snapshot, catalogStatus],
   );
+  const positionIndex = useMemo(
+    () =>
+      new Map(
+        (catalogStatus === "ready" ? snapshot.positions : []).map((item) => [
+          item.id,
+          item,
+        ]),
+      ),
+    [snapshot, catalogStatus],
+  );
+  const positionById = useCallback(
+    (id: string) => positionIndex.get(id),
+    [positionIndex],
+  );
   const productById = useCallback(
     (id: string) => productIndex.get(id),
     [productIndex],
@@ -137,8 +153,14 @@ export function ShopProvider({
     [productById],
   );
   const lineTotal = useCallback(
-    (line: CartLine) => (productById(line.id)?.price ?? 0) * line.qty,
-    [productById],
+    (line: CartLine) => {
+      const position = positionById(line.id);
+      const price = position
+        ? positionPriceTmt(position.price)
+        : (productById(line.id)?.price ?? 0);
+      return price * line.qty;
+    },
+    [productById, positionById],
   );
 
   useEffect(() => {
@@ -148,7 +170,17 @@ export function ShopProvider({
         const parsed = JSON.parse(raw) as Partial<ShopState>;
         const known = new Set(PRODUCTS.map((p) => p.id));
         setState({
-          cart: (parsed.cart ?? []).filter((l) => known.has(l.id)),
+          cart: (parsed.cart ?? []).filter(
+            (l) =>
+              l &&
+              typeof l.key === "string" &&
+              typeof l.id === "string" &&
+              Number.isInteger(l.qty) &&
+              l.qty >= 1 &&
+              l.qty <= 99 &&
+              (known.has(l.id) ||
+                /^(excel-[1-9]\d*|item-[a-f0-9-]{36})$/.test(l.id)),
+          ),
           favorites: (parsed.favorites ?? []).filter((id) => known.has(id)),
           compare: (parsed.compare ?? []).filter((id) => known.has(id)),
           viewed: (parsed.viewed ?? []).filter((id) => known.has(id)),
@@ -172,9 +204,17 @@ export function ShopProvider({
   const addToCart = useCallback<ShopContextValue["addToCart"]>(
     (id, opts) => {
       const product = productById(id);
-      if (!product || product.stock === "out") return;
-      const color = opts?.color ?? product.colors[0]?.name;
-      const size = opts?.size ?? product.sizes?.[0];
+      const position = positionById(id);
+      if (
+        (!product && !position) ||
+        product?.stock === "out" ||
+        position?.availability === "out"
+      )
+        return;
+      const color = product
+        ? (opts?.color ?? product.colors[0]?.name)
+        : undefined;
+      const size = product ? (opts?.size ?? product.sizes?.[0]) : undefined;
       const key = [id, color ?? "", size ?? ""].join("|");
       const qty = Math.max(1, Math.min(99, opts?.qty ?? 1));
       setState((s) => {
@@ -197,16 +237,16 @@ export function ShopProvider({
       });
       toast.success(
         t(
-          product.stock === "order"
+          product?.stock === "order"
             ? "Добавлено в заказ"
             : "Добавлено в корзину",
         ),
         {
-          description: productText(product).name,
+          description: product ? productText(product).name : t(position!.name),
         },
       );
     },
-    [t, productText, productById],
+    [t, productText, productById, positionById],
   );
 
   const setQty = useCallback((key: string, qty: number) => {
@@ -285,7 +325,11 @@ export function ShopProvider({
   const value = useMemo<ShopContextValue>(() => {
     const cart = state.cart.filter(({ id }) => {
       const product = productById(id);
-      return product && product.stock !== "out";
+      const position = positionById(id);
+      return (
+        (product && product.stock !== "out") ||
+        (position && position.availability !== "out")
+      );
     });
     const cartCount = cart.reduce((n, line) => n + line.qty, 0);
     const cartTotal = cart.reduce((n, line) => n + lineTotal(line), 0);
@@ -299,6 +343,7 @@ export function ShopProvider({
       products: snapshot.products,
       positions: snapshot.positions,
       productById,
+      positionById,
       productsByIds,
       lineTotal,
       cartCount,
@@ -322,6 +367,7 @@ export function ShopProvider({
     catalogStatus,
     productIndex,
     productById,
+    positionById,
     productsByIds,
     lineTotal,
     addToCart,

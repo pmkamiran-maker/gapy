@@ -3,9 +3,35 @@ import {
   DOOR_REQUEST_PATH,
   doorRequestSchema,
 } from "@/lib/door-request";
-import { applyCatalogChanges, readCatalogChanges } from "@/lib/live-catalog";
+import {
+  applyCatalogChanges,
+  readCatalogChanges,
+  positionPriceTmt,
+} from "@/lib/live-catalog";
 import { readJsonBody } from "@/lib/request-json";
 import type { PublicSupabaseConfig } from "@/lib/supabase-config";
+
+// Stable row IDs let PostgREST atomically insert every variant and recognize retries.
+async function lineUuid(requestKey: string, positionId: string) {
+  const bytes = new Uint8Array(
+    await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(requestKey + "/" + positionId),
+    ),
+  ).slice(0, 16);
+  bytes[6] = (bytes[6]! & 15) | 128;
+  bytes[8] = (bytes[8]! & 63) | 128;
+  const hex = Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+}
 
 export async function handleDoorRequest(
   request: Request,
@@ -16,10 +42,15 @@ export async function handleDoorRequest(
   if (url.pathname !== DOOR_REQUEST_PATH) return undefined;
 
   const headers = { "Cache-Control": "no-store" };
+  if (request.method === "GET")
+    return Response.json(
+      { available: Boolean(config && ingressKey) },
+      { headers },
+    );
   if (request.method !== "POST") {
     return new Response(null, {
       status: 405,
-      headers: { ...headers, Allow: "POST" },
+      headers: { ...headers, Allow: "GET, POST" },
     });
   }
 
@@ -35,17 +66,55 @@ export async function handleDoorRequest(
   }
   if (!config || !ingressKey) return reply(503, { error: "unavailable" });
 
-  const result = doorRequestSchema.safeParse(await readJsonBody(request, 2048));
+  const result = doorRequestSchema.safeParse(
+    await readJsonBody(request, 24 * 1024),
+  );
   if (!result.success) return reply(400, { error: "invalid" });
-  const { id, positionId, phone, locale } = result.data;
+  const { id, phone, locale } = result.data;
 
   try {
     const changes = await readCatalogChanges(config);
-    const item = applyCatalogChanges(changes).positions.find(
-      ({ id }) => id === positionId,
+    const positions = new Map(
+      applyCatalogChanges(changes).positions.map((item) => [item.id, item]),
     );
-    if (!item) return reply(404, { error: "position_missing" });
-    const { name, detail, width, height, namedSize, opening, price } = item;
+    const batch = "items" in result.data;
+    const lines =
+      "items" in result.data
+        ? result.data.items
+        : [{ positionId: result.data.positionId, qty: 1 }];
+    const requestKey = JSON.stringify([
+      id,
+      locale,
+      phone.replace(/[ ()-]/g, ""),
+      lines,
+    ]);
+    const rows = [];
+    for (const { positionId, qty } of lines) {
+      const position = positions.get(positionId);
+      if (!position || (batch && position.availability === "out"))
+        return reply(404, { error: "position_missing" });
+      const { name, detail, width, height, namedSize, opening, price } =
+        position;
+      rows.push({
+        id: batch ? await lineUuid(requestKey, positionId) : id,
+        position_id: positionId,
+        phone: phone.replace(/[ ()-]/g, ""),
+        locale,
+        item: {
+          name,
+          detail,
+          width,
+          height,
+          namedSize,
+          opening,
+          price,
+          currency: "USD",
+          unitPriceTmt: positionPriceTmt(price),
+          qty,
+          requestId: id,
+        },
+      });
+    }
     const response = await fetch(
       `${config.url}/rest/v1/${DOOR_REQUESTS_TABLE}`,
       {
@@ -56,22 +125,7 @@ export async function handleDoorRequest(
           "Content-Type": "application/json",
           Prefer: "return=minimal",
         },
-        body: JSON.stringify({
-          id,
-          position_id: positionId,
-          phone: phone.replace(/[ ()-]/g, ""),
-          locale,
-          item: {
-            name,
-            detail,
-            width,
-            height,
-            namedSize,
-            opening,
-            price,
-            currency: "USD",
-          },
-        }),
+        body: JSON.stringify(batch ? rows : rows[0]),
         redirect: "error",
         signal: AbortSignal.timeout(5000),
       },

@@ -113,6 +113,59 @@ describe("Storefront", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps two real variants across reload and retains the cart until a confirmed receipt", async () => {
+    const { unmount } = renderStorefront();
+    const add = (row: number) => {
+      const article = screen
+        .getByRole("button", { name: new RegExp("Строка Excel " + row + "$") })
+        .closest("article")!;
+      fireEvent.click(
+        within(article).getByRole("button", { name: "В корзину" }),
+      );
+    };
+    add(11);
+    add(11);
+    add(13);
+    unmount();
+    renderStorefront();
+    fireEvent.click(screen.getByRole("button", { name: "Корзина" }));
+    const cart = within(screen.getByRole("dialog"));
+    expect(cart.getAllByRole("listitem")).toHaveLength(2);
+    expect(cart.getByText(/4\s638 TMT/)).toBeInTheDocument();
+    expect(cart.getByText("Уточнит менеджер")).toBeInTheDocument();
+    let saved = false;
+    const bodies: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url, init) => {
+        if (!init.body) return Response.json({ available: true });
+        bodies.push(init.body);
+        return saved
+          ? Response.json({ id: JSON.parse(init.body).id }, { status: 201 })
+          : new Response(null, { status: 503 });
+      }),
+    );
+    fireEvent.click(cart.getByRole("button", { name: "Оформить заявку" }));
+    await waitFor(() => expect(cart.getByLabelText("Телефон")).toBeEnabled());
+    fireEvent.change(cart.getByLabelText("Телефон"), {
+      target: { value: "+99300000000" },
+    });
+    fireEvent.click(cart.getByRole("button", { name: "Отправить заявку" }));
+    expect(await cart.findByRole("alert")).toBeInTheDocument();
+    saved = true;
+    fireEvent.click(cart.getByRole("button", { name: "Отправить заявку" }));
+    expect(await cart.findByText("Заявка отправлена")).toBeInTheDocument();
+    expect(JSON.parse(bodies[0]!)).toMatchObject({
+      items: [
+        { positionId: "excel-11", qty: 2 },
+        { positionId: "excel-13", qty: 1 },
+      ],
+    });
+    expect(bodies[0]).toBe(bodies[1]);
+    fireEvent.click(cart.getByRole("button", { name: "К корзине" }));
+    expect(cart.getByText("Корзина пока пуста.")).toBeInTheDocument();
+  });
+
   it("switches all three languages and keeps the same cart variant", () => {
     const { unmount } = renderStorefront();
     fireEvent.change(screen.getByRole("combobox", { name: "Язык" }), {

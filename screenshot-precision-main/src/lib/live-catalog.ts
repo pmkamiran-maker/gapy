@@ -81,6 +81,19 @@ export interface CatalogPosition {
   listedLength?: number;
 }
 
+export function positionPriceTmt(priceUsd: number) {
+  return Math.round(priceUsd * 20);
+}
+
+export function positionSize(
+  item: Pick<CatalogPosition, "namedSize" | "width" | "height">,
+) {
+  return (
+    item.namedSize?.replaceAll("×", " × ") ??
+    (item.width && item.height ? `${item.width} × ${item.height}` : "")
+  );
+}
+
 const imported: CatalogPosition[] = workbookDoors
   .flatMap((door) =>
     door.variants.map(({ price50, ...variant }) => ({

@@ -12,7 +12,7 @@ export const REQUESTS_TITLE = "Заявки покупателей";
 const PAGE_SIZE = 20;
 
 function RequestsInbox({ auth }: { auth: ReadyAuth }) {
-  const { t, locale } = useShopLocale();
+  const { t, locale, price: formatTmt } = useShopLocale();
   const [items, setItems] = useState<InboxRow[]>();
   const [total, setTotal] = useState(0);
   const [status, setStatus] = useState<"all" | InboxRow["status"]>("all");
@@ -166,8 +166,15 @@ function RequestsInbox({ auth }: { auth: ReadyAuth }) {
                       {item.detail && <small>{t(item.detail)}</small>}
                       {variant && <small>{variant}</small>}
                       <small>
-                        {price.format(item.price)} {item.currency}
+                        {item.unitPriceTmt === undefined
+                          ? `${price.format(item.price)} ${item.currency}`
+                          : `${item.qty ?? 1} × ${formatTmt(item.unitPriceTmt)} = ${formatTmt((item.qty ?? 1) * item.unitPriceTmt)}`}
                       </small>
+                      {item.requestId && (
+                        <small>
+                          {t("Номер заявки: {id}", { id: item.requestId })}
+                        </small>
+                      )}
                     </th>
                     <td>
                       <a className="shop-text-link" href={`tel:${row.phone}`}>
