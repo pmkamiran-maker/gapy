@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { Storefront } from "@/components/shop/storefront";
 import { ShopProvider } from "@/lib/shop-store";
+import { loadInitialCatalog } from "@/lib/catalog-loader";
 
 const title = "Berk Gapy — двери и фурнитура в Ашхабаде";
 const description =
@@ -18,12 +19,14 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: description },
     ],
   }),
+  loader: () => loadInitialCatalog(),
   component: Index,
 });
 
 function Index() {
+  const initialCatalogChanges = Route.useLoaderData();
   return (
-    <ShopProvider liveCatalog>
+    <ShopProvider liveCatalog initialCatalogChanges={initialCatalogChanges}>
       <Storefront />
     </ShopProvider>
   );

@@ -7,6 +7,7 @@
 @import "tw-animate-css";
 @import "./components/shop/storefront.css";
 @import "./components/shop/cinematic-hero.css";
+@import "./components/shop/architectural-minimalism.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -17,7 +18,7 @@
 
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-serif: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 4px);

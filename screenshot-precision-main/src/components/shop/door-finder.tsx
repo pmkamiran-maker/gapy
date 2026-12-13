@@ -66,7 +66,7 @@ export function DoorFinder() {
   }
 
   return (
-    <section className="berk-finder" aria-labelledby="berk-finder-title">
+    <section className="berk-finder" id="berk-finder" aria-labelledby="berk-finder-title">
       <div className="shop-wrap berk-finder-inner">
         <div className="berk-finder-heading">
           <span className="berk-section-kicker">{c.eyebrow}</span>

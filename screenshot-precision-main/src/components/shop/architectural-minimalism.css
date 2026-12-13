@@ -1,0 +1,644 @@
+/*
+ * BERK GAPY — ARCHITECTURAL MINIMALISM
+ * Editorial white showroom, 2026. All rules here intentionally follow the
+ * existing storefront and cinematic CSS. The door scroll film remains intact.
+ */
+.shop--architectural {
+  --shop-paper: #ffffff;
+  --shop-ink: #171717;
+  --shop-olive: #171717;
+  --shop-olive-dark: #111111;
+  --shop-muted: #72706c;
+  --shop-line: #e6e4e0;
+  --shop-brass: #56534f;
+  --am-surface: #f7f7f5;
+  --am-deep: #171717;
+  --am-stone: #e5e2dd;
+  font-family: Manrope, ui-sans-serif, system-ui, sans-serif;
+  background: #fff;
+  color: var(--am-deep);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+.shop--architectural :is(h1, h2, h3, h4) {
+  font-family: Manrope, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -.046em;
+}
+.shop--architectural .shop-wrap { width: min(calc(100% - 96px), 1380px); }
+.shop--architectural .shop-top { display: none; }
+.shop--architectural .shop-header,
+.shop--home .shop-header,
+.shop--home.shop--catalog-visible .shop-header {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: rgba(255,255,255,.96);
+  color: #181818;
+  border-bottom: 1px solid #eae8e5;
+  -webkit-backdrop-filter: saturate(120%) blur(18px);
+  backdrop-filter: saturate(120%) blur(18px);
+  transition: background .2s ease, border-color .2s ease;
+}
+.shop--architectural .shop-header-row {
+  min-height: 74px; gap: 20px; justify-content: space-between;
+}
+.shop--architectural .shop-brand {
+  display: inline-flex; align-items: center; min-width: 0; gap: 0;
+  text-decoration: none; flex: none;
+}
+.shop--architectural .shop-brand .berk-wordmark {
+  display: block;
+  font: 700 clamp(20px,2vw,25px)/1 Manrope,sans-serif;
+  letter-spacing: -.065em;
+  white-space: nowrap;
+}
+.shop--architectural .shop-brand .berk-wordmark small {
+  display: block; margin-top: 7px;
+  font: 600 8px/1.2 Manrope,sans-serif;
+  letter-spacing: .245em; color: #797571;
+}
+.shop--architectural .shop-nav {
+  display: flex; align-items: center; gap: clamp(12px,1.7vw,29px);
+  margin-left: auto; font-size: 12px; font-weight: 600;
+}
+.shop--architectural .shop-nav > a {
+  padding: 26px 0;
+  color: #33312f;
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.shop--architectural .shop-nav > a:hover,
+.shop--architectural .shop-nav > a:focus-visible {
+  color: #111; border-color: #1d1d1d; text-decoration: none;
+}
+.shop--architectural .shop-header-actions { gap: 2px; flex: none; }
+.shop--architectural .shop-icon {
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: transparent; color: inherit; transition: background .18s ease;
+}
+.shop--architectural .shop-icon:hover,
+.shop--architectural .shop-icon:focus-visible {
+  background: #f1f0ed; color: #191919;
+}
+.shop--architectural .shop-header-cart {
+  background: transparent; margin-left: 0;
+}
+.shop--architectural .shop-count {
+  right: 0; top: 0; background: #1b1b1b; color: #fff;
+}
+.shop--architectural .shop-header-actions .shop-language {
+  margin-right: 10px; border: 0; background: transparent; gap: 4px;
+}
+.shop--architectural .shop-header-actions .shop-language select {
+  font-size: 12px; font-weight: 700; min-height: 44px;
+}
+.shop--architectural .berk-nav-toggle,
+.shop--architectural .berk-mobile-tools { display: none; }
+
+/* One cinematic scene, not a succession of busy banners. */
+.shop--architectural .berk-scroll-story { background: #161616; }
+.shop--architectural .berk-scroll-stage { background: #161616; }
+.shop--architectural .berk-scene-copy {
+  left: max(6vw, calc((100vw - 1360px) / 2));
+  width: min(730px, 85vw);
+  top: 43%;
+}
+.shop--architectural .berk-scene-shade {
+  background:
+    linear-gradient(90deg, rgba(8,8,8,.79) 0%, rgba(8,8,8,.45) 40%, rgba(8,8,8,.02) 79%),
+    linear-gradient(0deg, rgba(8,8,8,.28), transparent 43%);
+}
+.shop--architectural .berk-scene-eyebrow {
+  font: 650 10px/1.5 Manrope,sans-serif;
+  letter-spacing: .22em; color: #d9d7d4;
+}
+.shop--architectural .berk-scene-copy h1 {
+  font: 500 clamp(48px,7vw,105px)/1.03 Manrope,sans-serif;
+  letter-spacing: -.072em; text-wrap: balance;
+  margin: 20px 0 23px; max-width: 820px;
+}
+.shop--architectural .berk-scene-copy p {
+  max-width: 415px; line-height: 1.65; font-size: clamp(14px,1.25vw,17px);
+  color: rgba(255,255,255,.85); margin-bottom: 29px;
+}
+.shop--architectural .berk-action {
+  min-height: 50px; padding: 13px 23px; font-size: 12px; font-weight: 700;
+  border-radius: 2px; letter-spacing: .005em;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.shop--architectural .berk-action:hover { transform: translateY(-1px); }
+.shop--architectural .berk-action-primary { background: #fff; color: #171717; }
+.shop--architectural .berk-action-outline { color: #fff; border: 1px solid rgba(255,255,255,.68); }
+.shop--architectural .berk-action-outline:hover { background: rgba(255,255,255,.1); }
+.shop--architectural .berk-scroll-cue {
+  left: max(6vw, calc((100vw - 1360px) / 2));
+  letter-spacing: .12em; font-size: 10px;
+}
+.shop--architectural .berk-scene-wipe { background: #fff; }
+.shop--architectural .berk-scene-wipe strong {
+  font: 500 clamp(38px,6vw,80px)/1.07 Manrope,sans-serif;
+  letter-spacing: -.065em;
+}
+
+/* Collection gallery, spacious like an architectural editorial. */
+.shop--architectural .berk-collections {
+  padding: 110px 0 105px; background: #fff; color: #171717;
+  scroll-margin-top: 90px;
+}
+.shop--architectural .berk-section-kicker {
+  display: inline-block; color: #817d77;
+  font: 650 10px/1.5 Manrope,sans-serif; letter-spacing: .17em;
+}
+.shop--architectural .berk-collections-header {
+  margin-bottom: 35px; align-items: end; gap: 30px;
+}
+.shop--architectural .berk-collections h2 {
+  font: 500 clamp(42px,5.4vw,76px)/1.08 Manrope,sans-serif;
+  letter-spacing: -.067em; margin: 16px 0 12px;
+}
+.shop--architectural .berk-collections-header p {
+  font: 400 15px/1.65 Manrope,sans-serif; color: #75716e;
+}
+.shop--architectural .berk-collections-header > a,
+.shop--architectural .berk-inline-link {
+  display: inline-flex; gap: 10px; align-items: center;
+  min-height: 44px; border-bottom: 1px solid #2d2d2d;
+  padding: 8px 0; font-size: 13px; font-weight: 700;
+  text-decoration: none; color: inherit; white-space: nowrap;
+}
+.shop--architectural .berk-collections-header > a:hover,
+.shop--architectural .berk-inline-link:hover { gap: 15px; }
+.shop--architectural .berk-category-grid {
+  grid-template-columns: 1.04fr 1.04fr .92fr; gap: 18px;
+}
+.shop--architectural .berk-category-card { min-width: 0; background: transparent; }
+.shop--architectural .berk-category-media {
+  aspect-ratio: 4 / 4.5; background: #f0efec; overflow: hidden;
+}
+.shop--architectural .berk-category-card:nth-child(2) .berk-category-media { background: #ebe9e5; }
+.shop--architectural .berk-category-card:nth-child(3) .berk-category-media { background: #edebe7; }
+.shop--architectural .berk-category-media img {
+  width: 100%; height: 100%; object-fit: contain;
+  padding: clamp(16px,2.3vw,34px); transition: transform .35s ease;
+}
+.shop--architectural .berk-category-card:hover .berk-category-media img { transform: scale(1.025); }
+.shop--architectural .berk-category-card > span:last-child {
+  padding: 19px 1px 3px; font: 600 clamp(17px,2vw,25px)/1.28 Manrope,sans-serif;
+  letter-spacing: -.035em; gap: 12px;
+}
+.shop--architectural .berk-collections-note {
+  margin-top: 30px; color: #827d77; font-size: 11px; line-height: 1.6;
+}
+
+/* Selected models: native horizontal rail, no autoplay or expensive JS animation. */
+.shop--architectural .berk-featured { background: #f7f7f5; padding: 110px 0 120px; }
+.shop--architectural .berk-featured-head {
+  display: flex; justify-content: space-between; align-items: end;
+  gap: 36px; margin-bottom: 40px;
+}
+.shop--architectural .berk-featured-head > div:first-child { max-width: 740px; }
+.shop--architectural .berk-featured h2 {
+  font: 500 clamp(40px,5.1vw,72px)/1.1 Manrope,sans-serif;
+  letter-spacing: -.067em; margin: 18px 0 16px;
+}
+.shop--architectural .berk-featured-head p { max-width: 570px; color: #6f6a65; font-size: 14px; line-height: 1.8; }
+.shop--architectural .berk-featured-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 25px; }
+.shop--architectural .berk-featured-arrows { display: flex; align-items: center; gap: 7px; }
+.shop--architectural .berk-featured-arrows button {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid #d6d3ce; border-radius: 50%;
+  transition: background .2s ease, border-color .2s ease;
+}
+.shop--architectural .berk-featured-arrows button:hover { background: #fff; border-color: #aaa5a0; }
+.shop--architectural .berk-feature-rail {
+  display: grid; grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 36px) / 3);
+  gap: 18px; overflow-x: auto; overscroll-behavior-inline: contain;
+  scrollbar-width: none; scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1px; padding-bottom: 5px;
+}
+.shop--architectural .berk-feature-rail::-webkit-scrollbar { display: none; }
+.shop--architectural .berk-feature-card { min-width: 0; scroll-snap-align: start; }
+.shop--architectural .berk-feature-card > a { display: block; color: #191919; text-decoration: none; }
+.shop--architectural .berk-feature-media { position: relative; overflow: hidden; background: #ecebe8; }
+.shop--architectural .berk-feature-media img {
+  display: block; width: 100%; aspect-ratio: 4 / 4.7;
+  object-fit: contain; padding: clamp(12px,2vw,25px);
+  transition: transform .3s ease;
+}
+.shop--architectural .berk-feature-card:hover .berk-feature-media img { transform: scale(1.025); }
+.shop--architectural .berk-feature-media > span {
+  position: absolute; bottom: 12px; left: 12px;
+  background: rgba(255,255,255,.94); color: #6b6761;
+  font-size: 10px; padding: 6px 9px;
+}
+.shop--architectural .berk-feature-text { padding: 19px 1px 0; }
+.shop--architectural .berk-feature-meta { color: #918b84; font-size: 10px; font-weight: 650; letter-spacing: .12em; }
+.shop--architectural .berk-feature-text h3 { font-size: clamp(18px,1.7vw,23px); font-weight: 600; margin: 12px 0 6px; line-height: 1.35; }
+.shop--architectural .berk-feature-text p { color: #75706a; font-size: 13px; line-height: 1.5; }
+.shop--architectural .berk-feature-bottom {
+  display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  padding-top: 17px; margin-top: 18px; border-top: 1px solid #dfdcd7;
+  font-size: 12px; font-weight: 600;
+}
+.shop--architectural .berk-featured-loading { min-height: 360px; display: grid; place-items: center; color: #8b8781; }
+
+/* Selection: precisely four controls on desktop, forgiving on iPhone. */
+.shop--architectural .berk-finder { padding: 102px 0 98px; background: #fff; scroll-margin-top: 96px; }
+.shop--architectural .berk-finder-inner { gap: 35px; }
+.shop--architectural .berk-finder-heading { max-width: 770px; }
+.shop--architectural .berk-finder h2 {
+  font: 500 clamp(42px,5.2vw,72px)/1.08 Manrope,sans-serif;
+  letter-spacing: -.065em; margin: 14px 0 15px;
+}
+.shop--architectural .berk-finder-heading p { color: #706b65; font-size: 14px; line-height: 1.8; max-width: 550px; }
+.shop--architectural .berk-finder-form {
+  grid-template-columns: repeat(3,minmax(0,1fr)) auto;
+  border-top: 1px solid #e5e2dd; padding-top: 28px; gap: 16px;
+}
+.shop--architectural .berk-finder-form label span { font-size: 12px; font-weight: 650; color: #55514d; }
+.shop--architectural .berk-finder-form select {
+  background: #f7f7f5; min-height: 54px; border: 1px solid #eeeae6;
+  border-radius: 0; font-size: 15px; color: #292724;
+}
+.shop--architectural .berk-finder-submit {
+  min-height: 54px; padding: 0 20px; background: #161616;
+  border-radius: 0; font-size: 12px; white-space: nowrap;
+}
+.shop--architectural .berk-finder-submit:hover { background: #393939; }
+.shop--architectural .berk-finder-foot { color: #87817a; font-size: 11px; gap: 18px; }
+
+/* Service and philosophy: editorial grid with only one dark CTA panel. */
+.shop--architectural .berk-services { padding: 110px 0; background: #f7f7f5; }
+.shop--architectural .berk-services-header { max-width: 740px; margin-bottom: 40px; }
+.shop--architectural .berk-services-header h2 {
+  font: 500 clamp(42px,5.2vw,70px)/1.08 Manrope,sans-serif;
+  letter-spacing: -.065em; margin: 15px 0;
+}
+.shop--architectural .berk-services-header p { font-size: 14px; color: #706b65; line-height: 1.75; }
+.shop--architectural .berk-services-steps { border-color: #dedbd6; }
+.shop--architectural .berk-service-step { padding-top: 32px; padding-bottom: 33px; }
+.shop--architectural .berk-service-step + .berk-service-step { border-color: #dedbd6; }
+.shop--architectural .berk-service-icon { color: #4a4742; margin-bottom: 30px; }
+.shop--architectural .berk-service-icon small { color: #86817a; }
+.shop--architectural .berk-service-step h3 { font-size: 21px; font-weight: 600; margin-bottom: 11px; }
+.shop--architectural .berk-service-step p { max-width: 300px; font-size: 13px; line-height: 1.7; }
+.shop--architectural .berk-service-bottom { margin-top: 80px; gap: 60px; }
+.shop--architectural .berk-services-faq h3 { font-size: 29px; font-weight: 600; }
+.shop--architectural .berk-services-faq details { border-color: #dedbd6; }
+.shop--architectural .berk-services-faq summary { padding: 21px 0; font-size: 14px; }
+.shop--architectural .berk-services-faq details p { font-size: 13px; }
+.shop--architectural .berk-service-contact { background: #1b1b1b; padding: clamp(25px,4vw,52px); }
+.shop--architectural .berk-service-contact p { font-size: 15px; color: #dedddb; }
+.shop--architectural .berk-service-call { border: 0; background: white; color: #1b1b1b; font-size: 12px; }
+.shop--architectural .berk-services-fine { font-size: 11px; color: #8d877f; }
+
+.shop--architectural .berk-story { background: #fff; padding: 110px 0; scroll-margin-top: 88px; }
+.shop--architectural .berk-story-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(46px,7vw,120px);
+  align-items: center;
+}
+.shop--architectural .berk-story-visual {
+  min-height: 600px; position: relative; overflow: hidden;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg,#d9d5ce 0%,#f1efe9 70%,#d9d5cf 100%);
+}
+.shop--architectural .berk-story-visual::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,.09) 0, transparent 45%, rgba(255,255,255,.4));
+}
+.shop--architectural .berk-story-portal {
+  position: relative; width: 48%; height: 72%;
+  border: 15px solid #efede8;
+  background: #9c948b;
+  box-shadow: inset 15px 0 28px rgba(45,42,38,.16), 38px 18px 60px rgba(40,38,36,.16);
+  display: flex; align-items: stretch; overflow: hidden;
+}
+.shop--architectural .berk-story-inner-door {
+  width: 96%; height: 100%; position: relative;
+  background: linear-gradient(112deg, #8f7360, #ab8a74 38%, #82644f);
+  border: 2px solid #8d715d;
+  box-shadow: inset 9px 0 18px rgba(23,19,17,.12), inset -7px 0 12px rgba(255,255,255,.12);
+}
+.shop--architectural .berk-story-inner-door::before {
+  content: ""; position: absolute; inset: 3% 6%;
+  border: 1px solid rgba(255,255,255,.14);
+}
+.shop--architectural .berk-story-inner-door > span {
+  position: absolute; top: 51%; right: 9%; width: 8px; height: 23px;
+  border-radius: 3px; background: #d8c7ae;
+}
+.shop--architectural .berk-story-label {
+  position: absolute; left: 32px; bottom: 28px;
+  font: 650 9px Manrope,sans-serif; letter-spacing: .18em; color: #49443d;
+}
+.shop--architectural .berk-story-copy { max-width: 550px; }
+.shop--architectural .berk-story-copy h2 {
+  font: 500 clamp(42px,5vw,70px)/1.1 Manrope,sans-serif;
+  letter-spacing: -.069em; margin: 20px 0 23px;
+}
+.shop--architectural .berk-story-copy > p {
+  font-size: 15px; line-height: 1.95; color: #6d6963; max-width: 490px;
+}
+.shop--architectural .berk-story-copy ul { margin: 35px 0 39px; border-top: 1px solid #e8e5e0; }
+.shop--architectural .berk-story-copy li {
+  list-style: none; display: flex; gap: 28px; align-items: center;
+  border-bottom: 1px solid #e8e5e0; padding: 17px 0; font-size: 13px; font-weight: 650;
+}
+.shop--architectural .berk-story-copy li > span { color: #9a938c; font-size: 11px; }
+
+/* Catalog: model imagery leads, options and specification controls follow. */
+.shop--architectural .workbook-main { padding-top: 68px; padding-bottom: 105px; }
+.shop--architectural .catalog-heading { margin-bottom: 17px; }
+.shop--architectural .catalog-heading h1,
+.shop--architectural .catalog-heading h2 {
+  font: 500 clamp(39px,5.5vw,68px)/1.1 Manrope,sans-serif;
+  letter-spacing: -.065em; margin: 0;
+}
+.shop--architectural .workbook-note {
+  font-size: 11px; color: #867f76; max-width: 850px;
+  line-height: 1.75; margin: 0 0 32px;
+}
+.shop--architectural .workbook-controls { margin: 0 0 12px; gap: 10px; }
+.shop--architectural .workbook-controls .shop-search {
+  min-height: 52px; width: min(100%,440px); background: #f8f8f6;
+  border-color: #ebe9e4; border-radius: 0; padding-inline: 14px 8px;
+}
+.shop--architectural .shop-search input { font-size: 15px; }
+.shop--architectural .shop-sort { border-radius: 0; background: #f8f8f6; border-color: #ebe9e4; }
+.shop--architectural .shop-sort select { min-height: 50px; font-size: 13px; }
+.shop--architectural .workbook-results { color: #9a938b; font-size: 12px; margin: 19px 0 28px; }
+.shop--architectural .shop-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 45px 17px; }
+.shop--architectural .shop-card {
+  background: transparent; border: 0; border-radius: 0;
+  box-shadow: none; overflow: visible; min-width: 0;
+}
+.shop--architectural .workbook-grid article { background: #fff; }
+.shop--architectural .berk-position-image-link,
+.shop--architectural .shop-card-image { border-radius: 0; background: #f2f1ef; }
+.shop--architectural .berk-position-image-link img,
+.shop--architectural .workbook-grid .shop-card-image img {
+  display: block; width: 100%; object-fit: contain; aspect-ratio: 4 / 5;
+  padding: clamp(8px,1.5vw,19px); transition: transform .25s ease;
+}
+.shop--architectural .berk-position-image-link:hover img { transform: scale(1.02); }
+.shop--architectural .berk-position-image-note {
+  left: 10px; bottom: 10px; font-size: 9px; color: #79736d;
+  background: rgba(255,255,255,.92); padding: 5px 7px;
+}
+.shop--architectural .shop-card-body { padding: 17px 1px 0; }
+.shop--architectural .shop-card-brand {
+  font-size: 10px; font-weight: 600; letter-spacing: .07em;
+  color: #817c76; margin-bottom: 10px;
+}
+.shop--architectural .workbook-grid h2,
+.shop--architectural .shop-card h2 {
+  font: 600 clamp(15px,1.25vw,18px)/1.4 Manrope,sans-serif;
+  letter-spacing: -.024em; margin-bottom: 4px;
+}
+.shop--architectural .shop-card-body > p {
+  font-size: 12px; color: #6f6962; line-height: 1.55;
+}
+.shop--architectural .catalog-position-spec { font-size: 11px; color: #827b74; margin: 9px 0 10px; }
+.shop--architectural .catalog-position-price { font: 650 16px/1.4 Manrope,sans-serif; color: #151515; }
+.shop--architectural .shop-stock {
+  font-size: 11px; font-weight: 500; background: transparent;
+  color: #79716a; padding-inline: 0;
+}
+.shop--architectural .catalog-position-actions {
+  display: flex; flex-wrap: wrap; gap: 9px 12px;
+  align-items: center; padding-top: 14px; margin-top: 15px;
+  border-top: 1px solid #ebe9e5;
+}
+.shop--architectural .catalog-position-actions .berk-position-more { font-size: 12px; font-weight: 700; min-height: 44px; }
+.shop--architectural .catalog-position-actions .shop-button {
+  border-radius: 0; font-size: 11px; padding-inline: 12px; min-height: 44px;
+}
+.shop--architectural .catalog-position-actions .shop-text-link { font-size: 11px; min-height: 35px; }
+.shop--architectural .shop-button { border-radius: 1px; background: #151515; font-weight: 650; }
+.shop--architectural .shop-button:hover { background: #383838; }
+.shop--architectural .shop-price strong { font-size: 16px; font-weight: 650; }
+.shop--architectural .shop-badge {
+  background: rgba(255,255,255,.93); color: #393633; border: 1px solid #e8e5e0;
+  border-radius: 0; font-size: 10px;
+}
+.shop--architectural .shop-badge-sale { color: #333; }
+.shop--architectural .shop-dialog {
+  border-radius: 4px; background: #fff; border: 1px solid #e8e5e0;
+  box-shadow: 0 20px 70px rgba(0,0,0,.12);
+}
+.shop--architectural .shop-dialog-title { font: 600 clamp(26px,3vw,40px)/1.17 Manrope,sans-serif; letter-spacing: -.045em; }
+.shop--architectural .shop-detail > img { object-fit: contain; background: #f5f4f1; border-radius: 0; }
+
+/* Product page: clear choice, no redundant commerce chrome. */
+.shop--architectural .berk-product-page { padding-top: 25px; padding-bottom: 110px; }
+.shop--architectural .berk-breadcrumb { color: #827c75; margin-bottom: 26px; font-size: 11px; }
+.shop--architectural .berk-product-layout { grid-template-columns: 1.04fr .96fr; gap: clamp(28px,6vw,92px); }
+.shop--architectural .berk-product-visual { top: 98px; }
+.shop--architectural .berk-product-photo { background: #f3f2ef; }
+.shop--architectural .berk-product-photo img { max-height: 780px; padding: 3%; }
+.shop--architectural .berk-illustration-label { font-size: 10px; border-radius: 0; }
+.shop--architectural .berk-product-information { padding-top: 25px; }
+.shop--architectural .berk-product-information h1 {
+  font: 550 clamp(34px,4.1vw,60px)/1.09 Manrope,sans-serif;
+  letter-spacing: -.065em; margin: 19px 0 13px;
+}
+.shop--architectural .berk-product-detail { font-size: 16px; color: #777069; margin-bottom: 21px; }
+.shop--architectural .berk-product-price { border-color: #e5e2dc; margin: 24px 0; padding: 23px 0; }
+.shop--architectural .berk-product-price > strong { font-size: clamp(30px,3.3vw,42px); font-weight: 550; }
+.shop--architectural .berk-product-price > p { font-size: 11px; }
+.shop--architectural .berk-variant { border-color: #e1dfdb; border-radius: 1px; font-weight: 600; }
+.shop--architectural .berk-variant--active { background: #f4f3f0; border-color: #1b1b1b; }
+.shop--architectural .berk-product-request { border-radius: 0; min-height: 51px; font-size: 12px; }
+.shop--architectural .berk-product-actions .shop-button { min-height: 51px; font-size: 12px; }
+.shop--architectural .berk-product-specs { margin-top: 30px; border-color: #e5e2dc; }
+.shop--architectural .berk-product-specs summary { font-size: 13px; }
+.shop--architectural .berk-product-related { margin-top: 50px; border-top: 1px solid #e9e6e1; padding-top: 60px; }
+.shop--architectural .berk-product-related h2 { font-size: clamp(26px,3vw,38px); font-weight: 550; }
+.shop--architectural .berk-related-card img { background: #f4f3f0; padding: 3%; }
+
+/* Footer carries service navigation, never a second noisy header. */
+.shop--architectural .shop-footer,
+.shop--home.shop--architectural .shop-footer {
+  background: #1a1a1a; color: #f9f9f7;
+  padding: 78px 0 25px; border-top: 0;
+}
+.shop--architectural .shop-footer .berk-footer-grid {
+  display: grid; grid-template-columns: 2.2fr 1fr 1fr 1.15fr;
+  align-items: start; gap: 38px; padding: 0 0 75px;
+}
+.shop--architectural .shop-footer .shop-brand .berk-wordmark { font-size: 27px; color: #fff; }
+.shop--architectural .shop-footer .shop-brand small { color: #9d9c99; }
+.shop--architectural .berk-footer-lead > p {
+  color: #aaa7a2; font-size: 14px; max-width: 260px; line-height: 1.7; margin: 26px 0;
+}
+.shop--architectural .berk-footer-lead > span { color: #7a7875; font-size: 10px; letter-spacing: .14em; }
+.shop--architectural .berk-footer-links { display: grid; gap: 14px; align-items: start; justify-items: start; }
+.shop--architectural .berk-footer-links > strong,
+.shop--architectural .berk-footer-contact > strong {
+  font-size: 12px; font-weight: 750; margin-bottom: 9px; color: #fff;
+}
+.shop--architectural .berk-footer-links > a,
+.shop--architectural .berk-footer-contact > a,
+.shop--architectural .berk-footer-contact > span {
+  color: #b9b7b4; font-size: 12px; line-height: 1.55;
+}
+.shop--architectural .berk-footer-links > a:hover,
+.shop--architectural .berk-footer-contact > a:hover { color: #fff; text-decoration: underline; }
+.shop--architectural .berk-footer-contact { display: grid; gap: 13px; font-style: normal; }
+.shop--architectural .shop-footer .berk-footer-bottom {
+  border-top: 1px solid rgba(255,255,255,.16);
+  display: flex; justify-content: space-between; gap: 20px; align-items: center;
+  padding: 24px 0 0; font-size: 10px; letter-spacing: .08em; color: #898784;
+}
+
+@media (max-width: 1120px) {
+  .shop--architectural .shop-wrap { width: min(calc(100% - 58px), 1380px); }
+  .shop--architectural .shop-header-row { gap: 12px; }
+  .shop--architectural .shop-nav { gap: 15px; }
+  .shop--architectural .shop-nav > a { font-size: 11px; }
+  .shop--architectural .berk-finder-form { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .shop--architectural .berk-finder-submit { grid-column: 1 / -1; }
+}
+@media (max-width: 960px) {
+  .shop--architectural .shop-header-row { position: relative; min-height: 69px; }
+  .shop--architectural .shop-nav {
+    display: none; position: absolute;
+    left: -29px; right: -29px; top: 100%;
+    z-index: 90; margin: 0; background: #fff;
+    padding: 12px 30px 22px; border-top: 1px solid #eae8e5;
+    border-bottom: 1px solid #e2dfda;
+    box-shadow: 0 22px 30px rgba(0,0,0,.065);
+    max-height: calc(100svh - 69px); overflow-y: auto; flex-direction: column;
+    align-items: stretch; gap: 0;
+  }
+  .shop--architectural .shop-nav--open { display: flex; }
+  .shop--architectural .shop-nav > a {
+    display: block; min-height: 48px; padding: 15px 0;
+    border-bottom: 1px solid #f0eeeb; font-size: 14px;
+  }
+  .shop--architectural .berk-nav-toggle { display: grid; }
+  .shop--architectural .berk-mobile-tools {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3px 18px; padding-top: 15px;
+  }
+  .shop--architectural .berk-mobile-tools > * {
+    display: flex; align-items: center; gap: 10px; min-height: 45px;
+    text-align: left; font-size: 13px; font-weight: 650; padding: 7px 0;
+  }
+  .shop--architectural .berk-utility-icon { display: none; }
+  .shop--architectural .berk-feature-rail { grid-auto-columns: calc((100% - 18px) / 2); }
+  .shop--architectural .shop-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .shop--architectural .berk-story-visual { min-height: 490px; }
+  .shop--architectural .shop-footer .berk-footer-grid { grid-template-columns: 1.5fr 1fr 1fr; }
+  .shop--architectural .berk-footer-contact { grid-column: 2 / 4; }
+}
+@media (max-width: 760px) {
+  .shop--architectural .shop-wrap { width: calc(100% - 36px); }
+  .shop--architectural .shop-header-row { min-height: 66px; gap: 9px; }
+  .shop--architectural .shop-header-actions { gap: 0; }
+  .shop--architectural .shop-nav { left: -18px; right: -18px; }
+  .shop--architectural .shop-brand .berk-wordmark { font-size: 20px; letter-spacing: -.065em; }
+  .shop--architectural .shop-brand .berk-wordmark small { font-size: 7px; letter-spacing: .17em; }
+  .shop--architectural .shop-header-actions .shop-language { margin-right: 3px; }
+  .shop--architectural .shop-header-actions .shop-language select { font-size: 11px; min-height: 44px; }
+  .shop--architectural .berk-scene-copy {
+    left: max(22px, env(safe-area-inset-left, 0px));
+    right: max(22px, env(safe-area-inset-right, 0px));
+    width: auto; top: auto; bottom: clamp(110px,13svh,158px);
+  }
+  .shop--architectural .berk-scene-copy h1 {
+    font-size: clamp(40px,9.8vw,62px); line-height: 1.06;
+    letter-spacing: -.059em; margin: 12px 0 12px;
+  }
+  .shop--architectural .berk-scene-copy p { font-size: 13px; line-height: 1.55; max-width: 365px; margin: 0 0 19px; }
+  .shop--architectural .berk-scene-shade {
+    background: linear-gradient(0deg, rgba(5,5,5,.85),rgba(5,5,5,.43) 43%,rgba(5,5,5,.12) 84%);
+  }
+  .shop--architectural .berk-scene-actions { gap: 8px; }
+  .shop--architectural .berk-action { min-height: 45px; font-size: 11px; padding: 11px 14px; }
+  .shop--architectural .berk-scroll-cue { left: 22px; font-size: 9px; bottom: 29px; }
+  .shop--architectural .berk-collections { padding: 69px 0 76px; }
+  .shop--architectural .berk-collections-header { display: block; margin-bottom: 23px; }
+  .shop--architectural .berk-collections-header > a { margin-top: 20px; }
+  .shop--architectural .berk-collections h2 { font-size: clamp(37px,8vw,52px); }
+  .shop--architectural .berk-category-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .shop--architectural .berk-category-media { aspect-ratio: 4 / 5; }
+  .shop--architectural .berk-category-card:last-child { grid-column: 1 / -1; }
+  .shop--architectural .berk-category-card:last-child .berk-category-media { aspect-ratio: 2.25; }
+  .shop--architectural .berk-category-card > span:last-child { font-size: clamp(15px,3.9vw,18px); padding-top: 13px; }
+  .shop--architectural .berk-featured { padding: 74px 0 80px; }
+  .shop--architectural .berk-featured-head { display: block; margin-bottom: 27px; }
+  .shop--architectural .berk-featured h2 { font-size: clamp(36px,8vw,50px); }
+  .shop--architectural .berk-featured-actions { justify-content: space-between; gap: 10px; margin-top: 17px; }
+  .shop--architectural .berk-feature-rail { grid-auto-columns: min(78%,350px); gap: 13px; }
+  .shop--architectural .berk-feature-media img { aspect-ratio: 4 / 4.2; }
+  .shop--architectural .berk-finder { padding: 74px 0; }
+  .shop--architectural .berk-finder h2 { font-size: clamp(36px,8vw,50px); }
+  .shop--architectural .berk-finder-form { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; padding-top: 25px; }
+  .shop--architectural .berk-finder-form label:first-child { grid-column: 1 / -1; }
+  .shop--architectural .berk-finder-form select { font-size: 16px; }
+  .shop--architectural .berk-services { padding: 73px 0; }
+  .shop--architectural .berk-services-header h2 { font-size: clamp(36px,8vw,50px); }
+  .shop--architectural .berk-services-steps { grid-template-columns: 1fr; }
+  .shop--architectural .berk-service-step,
+  .shop--architectural .berk-service-step + .berk-service-step {
+    border-left: 0; border-bottom: 1px solid #dedbd6; padding: 23px 0;
+  }
+  .shop--architectural .berk-service-step h3 { font-size: 20px; }
+  .shop--architectural .berk-service-bottom { grid-template-columns: 1fr; gap: 35px; margin-top: 55px; }
+  .shop--architectural .berk-story { padding: 74px 0; }
+  .shop--architectural .berk-story-grid { grid-template-columns: 1fr; gap: 45px; }
+  .shop--architectural .berk-story-visual { min-height: 440px; }
+  .shop--architectural .berk-story-copy h2 { font-size: clamp(36px,8vw,52px); }
+  .shop--architectural .workbook-main { padding-top: 44px; padding-bottom: 75px; }
+  .shop--architectural .shop-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px 11px; }
+  .shop--architectural .shop-card-body { padding-top: 14px; }
+  .shop--architectural .shop-card h2 { font-size: 15px; }
+  .shop--architectural .shop-card-body > p { font-size: 11px; }
+  .shop--architectural .catalog-position-price { font-size: 14px; }
+  .shop--architectural .workbook-controls { gap: 9px; }
+  .shop--architectural .workbook-controls .shop-search { width: 100%; }
+  .shop--architectural .berk-product-layout { grid-template-columns: 1fr; gap: 24px; }
+  .shop--architectural .berk-product-visual { position: static; }
+  .shop--architectural .berk-product-information { padding-top: 0; }
+  .shop--architectural .berk-product-information h1 { font-size: clamp(31px,8vw,45px); }
+  .shop--architectural .berk-product-photo img { aspect-ratio: 1 / 1.1; max-height: 480px; }
+  .shop--architectural .berk-product-actions { grid-template-columns: 1fr; }
+  .shop--architectural .shop-footer .berk-footer-grid { grid-template-columns: 1fr 1fr; gap: 38px 24px; padding-bottom: 50px; }
+  .shop--architectural .berk-footer-lead { grid-column: 1 / -1; }
+  .shop--architectural .berk-footer-contact { grid-column: auto; }
+  .shop--architectural .shop-footer { padding-top: 58px; }
+}
+@media (max-width: 440px) {
+  .shop--architectural .shop-wrap { width: calc(100% - 28px); }
+  .shop--architectural .shop-nav { left: -14px; right: -14px; }
+  .shop--architectural .shop-header-actions .berk-search-icon { display: none; }
+  .shop--architectural .shop-header-actions .shop-language svg { display: none; }
+  .shop--architectural .shop-header-actions .shop-language { margin-right: 0; }
+  .shop--architectural .shop-header-actions .shop-language select { padding: 0 3px; }
+  .shop--architectural .shop-brand .berk-wordmark { font-size: 18px; }
+  .shop--architectural .shop-brand .berk-wordmark small { font-size: 6px; letter-spacing: .11em; }
+  .shop--architectural .berk-finder-form { grid-template-columns: 1fr; }
+  .shop--architectural .berk-finder-form label:first-child { grid-column: auto; }
+  .shop--architectural .berk-variant-options { grid-template-columns: 1fr; }
+  .shop--architectural .berk-footer-grid { gap: 27px; }
+}
+@media (max-width: 360px) {
+  .shop--architectural .shop-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .shop--architectural .shop-brand .berk-wordmark { font-size: 16px; }
+  .shop--architectural .berk-featured-arrows { gap: 2px; }
+  .shop--architectural .berk-featured-arrows button { width: 38px; height: 38px; }
+}
+@media (max-width: 760px) and (max-height: 540px) {
+  .shop--architectural .berk-scene-copy { bottom: 26px; }
+  .shop--architectural .berk-scene-copy h1 { font-size: clamp(29px,7vw,38px); }
+  .shop--architectural .berk-scene-copy p { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop--architectural .berk-feature-media img,
+  .shop--architectural .berk-category-media img,
+  .shop--architectural .shop-icon,
+  .shop--architectural .berk-inline-link { transition: none; }
+  .shop--architectural .berk-scroll-story { height: 90svh; }
+}

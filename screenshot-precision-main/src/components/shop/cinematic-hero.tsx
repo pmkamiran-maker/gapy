@@ -12,9 +12,9 @@ const HERO_MEDIA = {
 
 const copy = {
   ru: {
-    kicker: "Архитектура начинается с деталей",
-    title: "Откройте новое пространство.",
-    description: "Современные двери для вашего интерьера.",
+    kicker: "BERK GAPY / ARCHITECTURAL DOORS",
+    title: "Откройте пространство.",
+    description: "Чистые линии. Природные фактуры. Двери как часть вашего интерьера.",
     catalog: "Смотреть каталог",
     consultation: "Получить консультацию",
     scroll: "Прокрутите вниз",
@@ -23,13 +23,13 @@ const copy = {
     wood: "Деревянные двери",
     steel: "Стальные двери",
     hardware: "Фурнитура",
-    all: "Все товары и фильтры",
-    from: "Реальный ассортимент магазина",
+    all: "Смотреть каталог",
+    from: "Изображения иллюстративные · детали уточняются",
   },
   tk: {
-    kicker: "Binagärlik jikme-jikliklerden başlanýar",
-    title: "Täze giňişligi açyň.",
-    description: "Içki giňişligiňiz üçin döwrebap gapylar.",
+    kicker: "BERK GAPY / ARCHITECTURAL DOORS",
+    title: "Giňişligi açyň.",
+    description: "Arassa çyzyklar. Tebigy dokumalar. Içki giňişligiňiziň bir bölegi bolan gapylar.",
     catalog: "Katalogy görmek",
     consultation: "Maslahat almak",
     scroll: "Aşak süýşüriň",
@@ -38,13 +38,13 @@ const copy = {
     wood: "Agaç gapylar",
     steel: "Polat gapylar",
     hardware: "Gapy esbaplary",
-    all: "Ähli harytlar we süzgüçler",
-    from: "Dükanyň hakyky harytlary",
+    all: "Kataloga geç",
+    from: "Suratlar görkezme üçin · maglumatlar anyklanýar",
   },
   en: {
-    kicker: "Architecture begins with details",
-    title: "Open a new space.",
-    description: "Contemporary doors for your interior.",
+    kicker: "BERK GAPY / ARCHITECTURAL DOORS",
+    title: "Open your space.",
+    description: "Clean lines. Natural textures. Doors that belong in your interior.",
     catalog: "Explore the catalog",
     consultation: "Get advice",
     scroll: "Scroll to explore",
@@ -53,8 +53,8 @@ const copy = {
     wood: "Wooden doors",
     steel: "Steel doors",
     hardware: "Door hardware",
-    all: "All products and filters",
-    from: "Browse the actual store range",
+    all: "Browse catalog",
+    from: "Illustrative images · details subject to confirmation",
   },
 } as const;
 
@@ -242,7 +242,7 @@ export function CinematicHero() {
               <h2 id="berk-collections-title">{c.section}</h2>
               <p>{c.intro}</p>
             </div>
-            <a href="#berk-full-catalog">{c.all} <ArrowUpRight size={17} aria-hidden="true" /></a>
+            <a href="/doors">{c.all} <ArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
           <div className="berk-category-grid">
             {categories.map((category) => (
