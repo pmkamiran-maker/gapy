@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { PositionRequestForm } from "@/components/shop/position-request-form";
 import { ProductCard } from "@/components/shop/product-card";
+import { workbookDoors } from "@/data/workbook-doors";
 import {
   CATALOG_SLUGS,
   CATALOG_TITLES,
@@ -40,6 +41,14 @@ export const DOOR_CATALOG_TITLE = "Каталог дверей и фурниту
 
 type Source = "all" | "priceList" | "demo";
 export type Category = CatalogKind | CatalogSlug;
+type CatalogView = "models" | "variants";
+
+const familyByVariant = new Map(workbookDoors.flatMap(door => door.variants.map(variant => ["excel-" + variant.row, door.id] as const)));
+const viewCopy = {
+  ru: { view:"Режим просмотра", models:"Модели", variants:"Все варианты", result:"Найдено моделей: {count}", combined:"Найдено моделей и товаров: {count}", choose:"Выбрать модель", variations:"Вариантов: {count}", from:"От", availability:"Наличие вариантов уточняется" },
+  tk: { view:"Görkeziliş görnüşi", models:"Modeller", variants:"Ähli görnüşler", result:"Tapylan modeller: {count}", combined:"Tapylan modeller we harytlar: {count}", choose:"Modeli saýla", variations:"Görnüşler: {count}", from:"Başlap", availability:"Görnüşleriň elýeterliligi anyklanýar" },
+  en: { view:"View catalog", models:"Models", variants:"All variants", result:"Models found: {count}", combined:"Models and products found: {count}", choose:"Choose model", variations:"Variants: {count}", from:"From", availability:"Variant availability on request" },
+} as const;
 
 const groups: Record<CatalogKind, string> = {
   wood: "Деревянные двери",
@@ -198,6 +207,7 @@ export function DoorCatalog({
   initialSource = "all",
   initialWidth = "",
   initialOpening = "",
+  initialView = "variants",
   embedded = false,
   onProduct,
 }: {
@@ -205,6 +215,7 @@ export function DoorCatalog({
   initialSource?: Source;
   initialWidth?: string;
   initialOpening?: string;
+  initialView?: CatalogView;
   embedded?: boolean;
   onProduct: (product: Product) => void;
 }) {
@@ -212,6 +223,8 @@ export function DoorCatalog({
   const { positions, products, catalogStatus, addToCart } = useShop();
   const [category, setCategory] = useState<Category>(initialCategory);
   const [source, setSource] = useState<Source>(initialSource);
+  const [view, setView] = useState<CatalogView>(initialView);
+  const cv = viewCopy[locale];
   const [sort, setSort] = useState<SortKey>("popular");
   const [availability, setAvailability] = useState<CatalogAvailability | "all">(
     "all",
@@ -286,8 +299,18 @@ export function DoorCatalog({
             )
           );
         });
+  const modelGroups = new Map<string, CatalogPosition[]>();
+  for (const item of fromWorkbook) {
+    const key = familyByVariant.get(item.id) ?? item.id;
+    const group = modelGroups.get(key) ?? [];
+    group.push(item);
+    modelGroups.set(key, group);
+  }
+  const visibleWorkbook = view === "models"
+    ? [...modelGroups.values()].map(variants => ({ item: variants[0]!, variants, source: "priceList" as const }))
+    : fromWorkbook.map(item => ({ item, variants: [item], source: "priceList" as const }));
   const entries = [
-    ...fromWorkbook.map((item) => ({ item, source: "priceList" as const })),
+    ...visibleWorkbook,
     ...sortProducts(fromDemo, source === "demo" ? sort : "popular").map(
       (product) => ({ product, source: "demo" as const }),
     ),
@@ -297,6 +320,7 @@ export function DoorCatalog({
   return (
     <div className="shop-wrap workbook-main" ref={catalogStart}>
       <header className="catalog-heading">
+        <span className="berk-section-kicker">BERK GAPY / CATALOG</span>
         {embedded ? <h2>{t(DOOR_CATALOG_TITLE)}</h2> : <h1>{t(DOOR_CATALOG_TITLE)}</h1>}
       </header>
       <p className="workbook-note">
@@ -305,6 +329,10 @@ export function DoorCatalog({
         )}{" "}
         {t("Цены и наличие демотоваров приведены для примера.")}
       </p>
+      <div className="berk-catalog-view" role="group" aria-label={cv.view}>
+        <button type="button" aria-pressed={view === "models"} onClick={() => { setView("models"); setPage(1); }}>{cv.models}</button>
+        <button type="button" aria-pressed={view === "variants"} onClick={() => { setView("variants"); setPage(1); }}>{cv.variants}</button>
+      </div>
       <div className="workbook-controls">
         <label className="shop-search">
           <Search size={19} aria-hidden="true" />
@@ -477,7 +505,9 @@ export function DoorCatalog({
       </div>
       <p className="workbook-results" role="status">
         {catalogStatus === "ready"
-          ? t("Найдено позиций: {count}", { count: entries.length })
+          ? view === "variants" || source === "demo"
+            ? t("Найдено позиций: {count}", { count: entries.length })
+            : (source === "all" ? cv.combined : cv.result).replace("{count}", String(entries.length))
           : t(
               catalogStatus === "loading"
                 ? "Загружаем каталог…"
@@ -497,8 +527,10 @@ export function DoorCatalog({
                   />
                 );
               }
-              const { item } = entry;
+              const { item, variants } = entry;
               const size = positionSize(item);
+              const hasVariants = view === "models" && variants.length > 1;
+              const minPrice = Math.min(...variants.map(variant => variant.price));
               return (
                 <article className="shop-card" key={item.id}>
                   <a
@@ -522,7 +554,9 @@ export function DoorCatalog({
                     <p className="shop-card-brand">{t(groups[item.kind])}</p>
                     <h2><a className="berk-position-name" href={`/doors/${encodeURIComponent(item.id)}`}>{t(item.name)}</a></h2>
                     <p>{t(item.detail)}</p>
-                    {(size || item.opening) && (
+                    {hasVariants ? (
+                      <p className="catalog-position-spec">{cv.variations.replace("{count}", String(variants.length))}</p>
+                    ) : (size || item.opening) && (
                       <p className="catalog-position-spec">
                         {[
                           size && `${size} ${t("мм")}`,
@@ -533,13 +567,16 @@ export function DoorCatalog({
                       </p>
                     )}
                     <strong className="catalog-position-price">
-                      {catalogPrice(locale, item.price)}
+                      {hasVariants && <span className="berk-from-price">{cv.from} </span>}
+                      {catalogPrice(locale, minPrice)}
                     </strong>
-                    <PositionAvailability item={item} />
+                    {hasVariants ? <p className="berk-card-availability">{cv.availability}</p> : <PositionAvailability item={item} />}
                     <div className="catalog-position-actions">
                       <a className="berk-position-more" href={`/doors/${encodeURIComponent(item.id)}`}>
-                        {t("Подробнее")} <span aria-hidden="true">↗</span>
+                        {view === "models" ? cv.choose : t("Подробнее")} <span aria-hidden="true">↗</span>
                       </a>
+                      {view === "variants" && (
+                        <>
                       {item.availability !== "out" && (
                         <button type="button" className="shop-button" onClick={() => addToCart(item.id)}>
                           {t("В корзину")}
@@ -570,6 +607,8 @@ export function DoorCatalog({
                       >
                         {t("Размеры и цены")}
                       </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </article>

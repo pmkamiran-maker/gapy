@@ -23,6 +23,14 @@ describe("Workbook door catalog", () => {
     ]);
   });
 
+  it("groups the workbook into 42 model cards without losing 100 variants", () => {
+    render(<ShopProvider><DoorCatalog initialSource="priceList" initialView="models" onProduct={() => {}} /></ShopProvider>);
+    expect(screen.getByRole("status")).toHaveTextContent("Найдено моделей: 42");
+    expect(screen.getByRole("button", { name: "Модели" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Все варианты" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Найдено позиций: 100");
+  });
+
   it("filters the catalog and shows the converted TMT price for each variant", () => {
     render(
       <ShopProvider>

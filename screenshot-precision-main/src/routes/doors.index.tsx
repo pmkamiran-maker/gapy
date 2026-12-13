@@ -43,6 +43,7 @@ function Doors() {
             initialSource={category === "hardware" ? "all" : "priceList"}
             initialWidth={width === undefined ? "" : String(width)}
             initialOpening={opening ?? ""}
+            initialView="models"
             onProduct={openProduct}
           />
         )}
