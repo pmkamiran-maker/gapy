@@ -18,11 +18,11 @@ export const Route = createFileRoute("/doors/")({
         search["category"] === "hardware"
           ? search["category"]
           : undefined,
-      width: /^\d{2,5}$/.test(String(search["width"] ?? "")) ? String(search["width"]) : undefined,
+      width: /^\d{2,5}$/.test(String(search["width"] ?? "")) ? Number(search["width"]) : undefined,
       opening: search["opening"] === "Левые" || search["opening"] === "Правые" ? search["opening"] : undefined,
     }) as {
       category: "wood" | "steel" | "hardware" | undefined;
-      width: string | undefined;
+      width: number | undefined;
       opening: "Левые" | "Правые" | undefined;
     },
   head: () => ({ meta: [{ title: `${DOOR_CATALOG_TITLE} — ${STORE.name}` }] }),
@@ -41,7 +41,7 @@ function Doors() {
             key={`${category ?? "all"}-${width ?? ""}-${opening ?? ""}`}
             initialCategory={category ?? "all"}
             initialSource={category === "hardware" ? "all" : "priceList"}
-            initialWidth={width ?? ""}
+            initialWidth={width === undefined ? "" : String(width)}
             initialOpening={opening ?? ""}
             onProduct={openProduct}
           />
