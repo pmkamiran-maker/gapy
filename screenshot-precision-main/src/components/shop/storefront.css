@@ -1335,3 +1335,155 @@
   padding: .55rem 0;
   border-bottom: 1px solid #dedbd5;
 }
+
+
+/* BERK GAPY — trustworthy merchandising, mobile-first selector and item pages. */
+.berk-position-image-link {
+  display: block; position: relative; overflow: hidden;
+  background: #ebe7e1;
+}
+.berk-position-image-link img {
+  display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain;
+}
+.berk-position-image-note,.berk-illustration-label {
+  position: absolute; bottom: 12px; left: 12px;
+  padding: 6px 10px; background: rgba(250,249,247,.94);
+  color: #514d47; font-size: 11px; font-weight: 700;
+}
+.berk-position-name { color: inherit; text-decoration: none; }
+.berk-position-name:hover { text-decoration: underline; }
+.berk-position-more {
+  min-height: 44px; display: inline-flex; align-items: center; gap: 4px;
+  color: #1d1d1d; border-bottom: 1px solid currentColor; font-weight: 750;
+}
+.berk-finder {
+  padding: 75px 0; background: #eae8e4; color: #191919;
+  scroll-margin-top: 100px;
+}
+.berk-finder-inner { display: grid; gap: 28px; }
+.berk-finder-heading { max-width: 760px; }
+.berk-finder-heading h2,.berk-services-header h2 {
+  font: 600 clamp(35px,5vw,66px)/1.06 Manrope,sans-serif;
+  letter-spacing: -.052em; margin: 14px 0;
+}
+.berk-finder-heading p,.berk-services-header p {
+  font-size: 15px; color: #66615a; line-height: 1.65; max-width: 650px;
+}
+.berk-finder-form { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) auto; align-items: end; gap: 12px; }
+.berk-finder-form label { display: grid; min-width: 0; gap: 10px; }
+.berk-finder-form label span { font-size: 12px; font-weight: 750; }
+.berk-finder-form select {
+  width: 100%; min-width: 0; height: 52px; padding: 0 14px;
+  font-size: 16px; background: #fff; color: #202020;
+  border: 1px solid #c8c6c1; border-radius: 2px;
+}
+.berk-finder-submit {
+  display: inline-flex; gap: 10px; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 22px; background: #171717;
+  color: white; font-size: 13px; font-weight: 750; white-space: nowrap;
+}
+.berk-finder-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #69645e; }
+.berk-services { padding: 90px 0; background: #f7f6f3; scroll-margin-top: 100px; }
+.berk-services-header { margin-bottom: 35px; }
+.berk-services-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: 1px solid #d9d6d0; border-bottom: 1px solid #d9d6d0; }
+.berk-service-step { padding: 32px 24px 30px 0; }
+.berk-service-step + .berk-service-step { padding-left: 24px; border-left: 1px solid #d9d6d0; }
+.berk-service-icon { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; color: #555; }
+.berk-service-icon small { font: 700 11px Manrope,sans-serif; }
+.berk-service-step h3 { font: 650 22px Manrope,sans-serif; letter-spacing: -.035em; margin-bottom: 10px; }
+.berk-service-step p,.berk-services-fine { color: #716a61; font-size: 14px; line-height: 1.65; }
+.berk-service-bottom { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 50px; margin-top: 70px; }
+.berk-services-faq h3 { font: 600 30px Manrope,sans-serif; letter-spacing: -.035em; margin-bottom: 22px; }
+.berk-services-faq details { border-bottom: 1px solid #dedad2; }
+.berk-services-faq summary { cursor: pointer; list-style-position: outside; padding: 19px 0; font-weight: 700; font-size: 15px; }
+.berk-services-faq details p { padding: 0 0 20px; font-size: 14px; line-height: 1.6; color: #605d58; }
+.berk-service-contact { background: #1b1b1b; color: #fff; padding: clamp(24px,4vw,45px); display: grid; gap: 18px; align-content: start; }
+.berk-service-contact p { font-size: 16px; line-height: 1.6; max-width: 27ch; }
+.berk-service-contact-phone { font-weight: 700; display: inline-flex; gap: 10px; align-items: center; }
+.berk-service-call { min-height: 48px; padding: 12px 16px; background: white; color: #1b1b1b; display: inline-flex; align-items: center; justify-content: space-between; gap: 14px; font-weight: 750; }
+.berk-service-link { display: inline-block; text-decoration: underline; text-underline-offset: 4px; }
+.berk-services-fine { margin-top: 26px; }
+.berk-product-page { padding-top: 30px; padding-bottom: 85px; }
+.berk-product-status { min-height: 55svh; display: grid; align-content: center; justify-items: start; gap: 22px; }
+.berk-breadcrumb { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; font-size: 12px; color: #6c675f; margin-bottom: 30px; }
+.berk-breadcrumb a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.berk-breadcrumb span:last-child { overflow-wrap: anywhere; }
+.berk-product-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.95fr); gap: clamp(26px,5vw,80px); align-items: start; }
+.berk-product-visual { position: sticky; top: 25px; min-width: 0; }
+.berk-product-photo { position: relative; overflow: hidden; background: #e6e2dc; }
+.berk-product-photo img { display: block; width: 100%; max-height: 700px; aspect-ratio: 4 / 5; object-fit: contain; }
+.berk-photo-disclaimer { margin-top: 15px; color: #6f6860; font-size: 13px; line-height: 1.6; }
+.berk-product-information { min-width: 0; }
+.berk-product-information h1 { font: 650 clamp(33px,4vw,58px)/1.08 Manrope,sans-serif; letter-spacing: -.045em; margin: 15px 0 12px; overflow-wrap: anywhere; }
+.berk-product-detail { font-size: 17px; color: #6e6860; margin-bottom: 18px; }
+.berk-product-price { border-top: 1px solid #ddd8d0; border-bottom: 1px solid #ddd8d0; padding: 22px 0; margin: 24px 0; display: grid; gap: 5px; }
+.berk-product-price > span, .berk-product-subtotal > span { color: #6d675e; font-size: 12px; font-weight: 700; }
+.berk-product-price > strong { font: 700 clamp(27px,3vw,40px) Manrope,sans-serif; letter-spacing: -.035em; }
+.berk-product-price > p,.berk-product-helper { color: #777069; font-size: 12px; line-height: 1.65; }
+.berk-variant-selector { margin-bottom: 25px; }
+.berk-variant-selector legend { font-size: 14px; font-weight: 800; margin-bottom: 12px; }
+.berk-variant-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.berk-variant { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; min-height: 55px; padding: 10px 12px; font-weight: 700; font-size: 13px; border: 1px solid #d4d0c9; background: #fff; overflow-wrap: anywhere; }
+.berk-variant small { flex: 1 0 100%; font-weight: 450; color: #6d6861; }
+.berk-variant--active { border-color: #141414; background: #eeece8; }
+.berk-product-buy { display: flex; justify-content: space-between; align-items: end; gap: 15px; margin-bottom: 20px; }
+.berk-product-quantity,.berk-product-subtotal { display: grid; gap: 8px; }
+.berk-product-quantity > span { font-size: 12px; font-weight: 750; }
+.berk-product-quantity > div { display: flex; align-items: center; border: 1px solid #cec9c1; background: white; }
+.berk-product-quantity button { width: 44px; height: 44px; display: grid; place-items: center; }
+.berk-product-quantity output { min-width: 30px; text-align: center; font-weight: 750; }
+.berk-product-subtotal { text-align: right; }
+.berk-product-subtotal strong { font-size: 22px; font-weight: 750; }
+.berk-product-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-bottom: 15px; }
+.berk-product-actions > :only-child { grid-column: 1 / -1; }
+.berk-product-actions .shop-button { display: flex; align-items: center; gap: 10px; }
+.berk-product-request { display: flex; justify-content: center; align-items: center; gap: 7px; border: 1px solid #151515; padding: 11px 12px; min-height: 49px; color: #151515; font-size: 13px; font-weight: 750; }
+.berk-request-inline { margin-top: 20px; background: #eeece8; padding: 24px; scroll-margin-top: 100px; }
+.berk-request-inline > h2 { font: 650 23px Manrope,sans-serif; margin-bottom: 17px; }
+.berk-product-specs { margin-top: 25px; border-top: 1px solid #dfdcd7; }
+.berk-product-specs summary { cursor: pointer; font-weight: 750; padding: 17px 0; }
+.berk-product-specs dl > div { display: flex; justify-content: space-between; gap: 25px; border-top: 1px solid #ebe8e2; padding: 12px 0; font-size: 13px; }
+.berk-product-specs dt { color: #736e66; }
+.berk-product-specs dd { font-weight: 650; text-align: right; }
+.berk-product-specs > p { color: #7a736d; font-size: 12px; margin-top: 14px; }
+.berk-product-phone { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 20px; font-weight: 750; font-size: 14px; }
+.berk-product-related { padding-top: 65px; }
+.berk-product-related h2 { font: 650 clamp(27px,3vw,38px) Manrope,sans-serif; letter-spacing: -.04em; margin-bottom: 24px; }
+.berk-related-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.berk-related-card { min-width: 0; display: grid; gap: 9px; align-content: start; }
+.berk-related-card img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: #e8e4de; }
+.berk-related-card span { font-weight: 750; }
+.berk-related-card small { color: #777069; }
+@media (max-width: 1000px) {
+  .berk-finder-form { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .berk-finder-submit { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .berk-finder { padding: 55px 0; }
+  .berk-finder-form { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 13px; }
+  .berk-finder-form label:first-child { grid-column: 1 / -1; }
+  .berk-finder-form select { min-height: 48px; }
+  .berk-finder-form label span { min-height: 32px; }
+  .berk-finder-submit { width: 100%; }
+  .berk-services { padding: 60px 0; }
+  .berk-services-steps { grid-template-columns: 1fr; }
+  .berk-service-step,.berk-service-step + .berk-service-step { border-left: none; border-bottom: 1px solid #d9d6d0; padding: 22px 0; }
+  .berk-service-bottom { grid-template-columns: 1fr; gap: 32px; margin-top: 45px; }
+  .berk-product-page { padding-top: 15px; padding-bottom: 55px; }
+  .berk-product-layout { grid-template-columns: 1fr; gap: 22px; }
+  .berk-product-visual { position: static; }
+  .berk-product-photo img { aspect-ratio: 1.12; max-height: 450px; }
+  .berk-product-information h1 { font-size: clamp(28px,8vw,40px); }
+  .berk-product-actions { grid-template-columns: 1fr; }
+  .berk-product-related { padding-top: 42px; }
+  .berk-related-grid { gap: 8px; }
+  .berk-related-card span { font-size: 13px; }
+}
+@media (max-width: 430px) {
+  .berk-finder-form { grid-template-columns: 1fr; }
+  .berk-finder-form label:first-child { grid-column: auto; }
+  .berk-finder-form label span { min-height: 0; }
+  .berk-related-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .berk-variant-options { grid-template-columns: minmax(0,1fr); }
+  .berk-request-inline { padding: 16px; }
+}

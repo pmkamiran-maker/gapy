@@ -196,11 +196,15 @@ function DoorDetails({
 export function DoorCatalog({
   initialCategory = "all",
   initialSource = "all",
+  initialWidth = "",
+  initialOpening = "",
   embedded = false,
   onProduct,
 }: {
   initialCategory?: Category;
   initialSource?: Source;
+  initialWidth?: string;
+  initialOpening?: string;
   embedded?: boolean;
   onProduct: (product: Product) => void;
 }) {
@@ -212,8 +216,8 @@ export function DoorCatalog({
   const [availability, setAvailability] = useState<CatalogAvailability | "all">(
     "all",
   );
-  const [exactWidth, setExactWidth] = useState("");
-  const [openingSide, setOpeningSide] = useState("");
+  const [exactWidth, setExactWidth] = useState(initialWidth);
+  const [openingSide, setOpeningSide] = useState(initialOpening);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<{
@@ -497,17 +501,26 @@ export function DoorCatalog({
               const size = positionSize(item);
               return (
                 <article className="shop-card" key={item.id}>
-                  <img
-                    src={item.image}
-                    alt=""
-                    loading={current === 1 && index < 4 ? "eager" : "lazy"}
-                    decoding="async"
-                    width={314}
-                    height={418}
-                  />
+                  <a
+                    className="berk-position-image-link"
+                    href={`/doors/${encodeURIComponent(item.id)}`}
+                    aria-label={t(item.name)}
+                  >
+                    <img
+                      src={item.image}
+                      alt=""
+                      loading={current === 1 && index < 4 ? "eager" : "lazy"}
+                      decoding="async"
+                      width={314}
+                      height={418}
+                    />
+                    {item.image.startsWith("/catalog-doors/") && (
+                      <span className="berk-position-image-note">{t("Иллюстрация по описанию")}</span>
+                    )}
+                  </a>
                   <div className="shop-card-body">
                     <p className="shop-card-brand">{t(groups[item.kind])}</p>
-                    <h2>{t(item.name)}</h2>
+                    <h2><a className="berk-position-name" href={`/doors/${encodeURIComponent(item.id)}`}>{t(item.name)}</a></h2>
                     <p>{t(item.detail)}</p>
                     {(size || item.opening) && (
                       <p className="catalog-position-spec">
@@ -524,6 +537,9 @@ export function DoorCatalog({
                     </strong>
                     <PositionAvailability item={item} />
                     <div className="catalog-position-actions">
+                      <a className="berk-position-more" href={`/doors/${encodeURIComponent(item.id)}`}>
+                        {t("Подробнее")} <span aria-hidden="true">↗</span>
+                      </a>
                       {item.availability !== "out" && (
                         <button type="button" className="shop-button" onClick={() => addToCart(item.id)}>
                           {t("В корзину")}

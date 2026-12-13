@@ -4,13 +4,10 @@ import {
   DoorClosed,
   Heart,
   MapPin,
-  Ruler,
   Scale,
   Search,
   ShoppingBag,
-  Truck,
   UserRound,
-  Wrench,
 } from "lucide-react";
 import { Toaster } from "sonner";
 
@@ -21,22 +18,9 @@ import { DELIVERY_PRICE, FREE_DELIVERY_FROM, STORE } from "@/lib/store-config";
 import { LanguagePicker } from "./language-picker";
 import { CinematicHero } from "./cinematic-hero";
 import { DoorCatalog } from "./door-catalog";
+import { DoorFinder } from "./door-finder";
+import { BerkServices } from "./berk-services";
 import { ProductDetails, ShopPanel, type Panel } from "./shop-dialogs";
-
-const SERVICES = [
-  {
-    icon: Truck,
-    title: "Доставка",
-  },
-  {
-    icon: Ruler,
-    title: "Замер",
-  },
-  {
-    icon: Wrench,
-    title: "Установка",
-  },
-];
 
 
 function Brand() {
@@ -162,28 +146,11 @@ export function Storefront({
         ) : (
           <>
             <CinematicHero />
+            <DoorFinder />
             <section className="berk-full-catalog" id="berk-full-catalog">
               <DoorCatalog initialSource="priceList" embedded onProduct={openProduct} />
             </section>
-            <section
-              id="services"
-              className="shop-services shop-wrap"
-              aria-label={t("Услуги магазина")}
-            >
-              {SERVICES.map(({ icon: Icon, title }) => (
-                <div key={title} className="shop-service">
-                  <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
-                  <div>
-                    <strong>{t(title)}</strong>
-                  </div>
-                </div>
-              ))}
-              <p className="shop-service-note">
-                {t(
-                  "Условия доставки и монтажа уточняются при подтверждении заявки.",
-                )}
-              </p>
-            </section>
+            <BerkServices />
           </>
         )}
       </main>

@@ -18,22 +18,31 @@ export const Route = createFileRoute("/doors")({
         search["category"] === "hardware"
           ? search["category"]
           : undefined,
-    }) as { category: "wood" | "steel" | "hardware" | undefined },
+      width: /^\\d{2,5}$/.test(String(search["width"] ?? "")) ? String(search["width"]) : "",
+      opening: search["opening"] === "Левые" || search["opening"] === "Правые" ? search["opening"] : "",
+    }) as {
+      category: "wood" | "steel" | "hardware" | undefined;
+      width: string;
+      opening: string;
+    },
   head: () => ({ meta: [{ title: `${DOOR_CATALOG_TITLE} — ${STORE.name}` }] }),
   loader: () => loadInitialCatalog(),
   component: Doors,
 });
 
 function Doors() {
-  const { category } = Route.useSearch();
+  const { category, width, opening } = Route.useSearch();
   const initialCatalogChanges = Route.useLoaderData();
   return (
     <ShopProvider liveCatalog initialCatalogChanges={initialCatalogChanges}>
       <Storefront
         catalog={(openProduct) => (
           <DoorCatalog
-            key={category}
+            key={`${category ?? "all"}-${width}-${opening}`}
             initialCategory={category ?? "all"}
+            initialSource={category === "hardware" ? "all" : "priceList"}
+            initialWidth={width}
+            initialOpening={opening}
             onProduct={openProduct}
           />
         )}
