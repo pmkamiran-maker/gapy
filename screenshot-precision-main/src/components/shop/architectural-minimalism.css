@@ -653,3 +653,14 @@
 .shop--architectural .berk-card-availability { font-size: 11px; line-height: 1.55; color: #857e76; margin-top: 9px; }
 .shop--architectural .shop-card .berk-position-more { display: inline-flex; align-items: center; gap: 8px; }
 .shop--architectural .shop-card .berk-position-more:hover { gap: 13px; }
+
+/* Solid iPhone header: no live backdrop-blur over the scroll-controlled film. */
+@media (max-width: 960px) {
+  .shop--architectural .shop-header,
+  .shop--home .shop-header,
+  .shop--home.shop--catalog-visible .shop-header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #ffffff;
+  }
+}

@@ -11,12 +11,17 @@ const description =
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    links: [{ rel: "preload", href: "/media/berk-gapy-poster.webp", as: "image" }],
+    links: [
+      { rel: "preload", href: "/media/berk-gapy-demo-portrait.webp", as: "image", media: "(max-width: 760px) and (orientation: portrait)" },
+      { rel: "preload", href: "/media/berk-gapy-demo-wide.webp", as: "image", media: "(min-width: 761px), (orientation: landscape)" },
+    ],
     meta: [
       { title },
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
+      { property: "og:image", content: "https://gapy-two.vercel.app/media/berk-gapy-demo-wide.webp" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: () => loadInitialCatalog(),
